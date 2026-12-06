@@ -1,0 +1,9 @@
+{"id": "FV-01", "check": "required_keys", "block": "field_values", "keys": ["fva_version", "mode", "assessed_by", "assessment_ref"], "allow_unknown": true, "level": "S", "message": "missing or a placeholder. Fill it or write UNKNOWN."}
+{"id": "FV-02", "check": "no_agent_value", "block": "field_values", "key": "assessed_by", "level": "S", "message": "looks like an agent. Scores must be attested by a named person."}
+{"id": "FV-02", "check": "invariants_present", "ids": ["INV-FV-01"], "level": "E", "message": "INV-FV-01 (scores attested by a person, never the agent) is absent."}
+{"id": "FV-02", "check": "invariants_present", "ids": ["INV-FV-02"], "level": "E", "message": "INV-FV-02 (no evidence, no number) is absent."}
+{"id": "FV-03", "check": "builtin", "name": "fva_total", "level": "E", "message": "total, version and maximum must agree (/75 for 0.1, /90 for 0.2)."}
+{"id": "FV-04", "check": "info", "level": "I", "message": "Rationale and improvement action per primitive live in the FVA export; this reviewer cannot check them. A person must."}
+{"id": "FV-05", "check": "tag_names", "tag": "V", "names": ["Trust", "Tools", "Navigation", "Access", "Speed", "Safety", "Status", "Connection", "Memory", "Pleasure", "Health", "Knowledge", "Beauty", "Time", "Meaning", "Stability", "Courage", "Victory"], "marked": ["Stability", "Courage", "Victory"], "word": "instrument", "level": "E", "message": "is not a Field_Values primitive name."}
+{"id": "FV-05", "check": "builtin", "name": "fva_ids", "level": "E", "message": "V ids must exist in the declared fva_version; V·16 to V·18 carry the word instrument."}
+{"id": "FV-06", "check": "builtin", "name": "same_text", "tag": "V", "level": "W", "message": "the same observation sits under two primitives."}

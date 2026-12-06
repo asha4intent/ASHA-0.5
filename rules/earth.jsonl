@@ -1,0 +1,4 @@
+{"id": "EA-01", "check": "block_present", "block": "earth", "level": "E", "message": "earth is declared but its earth: block was not found."}
+{"id": "EA-02", "check": "invariants_present", "ids": ["INV-EA-01", "INV-EA-02", "INV-EA-03", "INV-EA-04", "INV-EA-05"], "level": "E", "message": "earth is declared but this invariant is absent."}
+{"id": "EA-03", "check": "required_keys", "block": "earth", "keys": ["applies", "footprint", "locality", "proportionality", "measurement"], "allow_unknown": true, "level": "E", "message": "missing or a placeholder. Fill it or write UNKNOWN."}
+{"id": "EA-04", "check": "enum_lines", "block": "earth", "keys": ["declared_stress", "method"], "values": ["yes", "no", "UNKNOWN", "metered", "estimated", "vendor-reported"], "level": "E", "message": "needs a value from its list."}

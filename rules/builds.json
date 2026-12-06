@@ -1,0 +1,134 @@
+{
+  "2026-11-28": {
+    "asha_version": "0.5.0",
+    "trunks": {
+      "lean_agile": {
+        "version": "0.1.0",
+        "sha256": "38f1a788f6071e4532b6bb21cbd991e2e1ec016ef64327caf3d2d8c987ebd11e"
+      },
+      "knowledge_flow": {
+        "version": "0.1.0",
+        "sha256": "1b3429747939d961f99fc8fa034b18db77c10c305b7cff686ed159048ec441fe"
+      },
+      "field_values": {
+        "version": "0.1.2",
+        "sha256": "6ac56496e32d13a368b3c2cdca9e1187fa3cd45008506b02029cc4431c34b9e2"
+      },
+      "agent_staff": {
+        "version": "0.1.1",
+        "sha256": "e6a1c8df5b60f2feb2574ae671cf06fb2eaa08bdb80d0d4ce66dfb848c4c72a1"
+      },
+      "social_value": {
+        "version": "0.3.7",
+        "sha256": "e6b45d417ed56a3b89701ee92ce085925ce62c2d37038e68dba0cfa971bf53f3"
+      },
+      "earth": {
+        "version": "0.1.0",
+        "sha256": "d82f124330b910823dfb60f954f98a2c13ed035afc41c4c53b2c774bfba11801"
+      },
+      "info_commons": {
+        "version": "0.1.0",
+        "sha256": "1cdad08f5964a2c78637017dfdef8926a540113c017e516258c1ef71bd524190"
+      }
+    }
+  },
+  "2026-11-29": {
+    "asha_version": "0.5.0",
+    "trunks": {
+      "lean_agile": {
+        "version": "0.1.1",
+        "sha256": "7b7ef2e39078dd6301a3441727f576bacaf74d4cda0fab1f716a3982f5023bb4"
+      },
+      "knowledge_flow": {
+        "version": "0.1.1",
+        "sha256": "a0b9d9c5185d626b66946dc02277657f8f7770908dfa0f2232c9b8d9db59cbbb"
+      },
+      "field_values": {
+        "version": "0.1.3",
+        "sha256": "4df6fc90cadd7190e88242ba9e02000aa835bb83d6419de4c0f851957d9f8464"
+      },
+      "agent_staff": {
+        "version": "0.1.2",
+        "sha256": "774538fb62c3308a8801aed62130190c912dfba68bcb462626aa0550c723cf68"
+      },
+      "social_value": {
+        "version": "0.3.8",
+        "sha256": "a1f89fb68940c4d5fd9cef065d540805817c129f769d4125b09f546b4e84c14b"
+      },
+      "earth": {
+        "version": "0.1.1",
+        "sha256": "1b58046693b09be2b9dd271bbb6692891e78c49b44e8cad21f5f87ebe44f9d8c"
+      },
+      "info_commons": {
+        "version": "0.1.1",
+        "sha256": "7e513fb9eb06145b18254d2798451420fdd226cbd3463fb43222cfac66b49202"
+      }
+    }
+  },
+  "2026-11-30": {
+    "asha_version": "0.5.0",
+    "trunks": {
+      "lean_agile": {
+        "version": "0.1.1",
+        "sha256": "7b7ef2e39078dd6301a3441727f576bacaf74d4cda0fab1f716a3982f5023bb4"
+      },
+      "knowledge_flow": {
+        "version": "0.1.1",
+        "sha256": "a0b9d9c5185d626b66946dc02277657f8f7770908dfa0f2232c9b8d9db59cbbb"
+      },
+      "field_values": {
+        "version": "0.1.3",
+        "sha256": "4df6fc90cadd7190e88242ba9e02000aa835bb83d6419de4c0f851957d9f8464"
+      },
+      "agent_staff": {
+        "version": "0.1.2",
+        "sha256": "774538fb62c3308a8801aed62130190c912dfba68bcb462626aa0550c723cf68"
+      },
+      "social_value": {
+        "version": "0.3.8",
+        "sha256": "a1f89fb68940c4d5fd9cef065d540805817c129f769d4125b09f546b4e84c14b"
+      },
+      "earth": {
+        "version": "0.1.1",
+        "sha256": "1b58046693b09be2b9dd271bbb6692891e78c49b44e8cad21f5f87ebe44f9d8c"
+      },
+      "info_commons": {
+        "version": "0.1.1",
+        "sha256": "7e513fb9eb06145b18254d2798451420fdd226cbd3463fb43222cfac66b49202"
+      }
+    }
+  },
+  "2026-12-04": {
+    "asha_version": "0.5.0",
+    "trunks": {
+      "lean_agile": {
+        "version": "0.1.1",
+        "sha256": "7b7ef2e39078dd6301a3441727f576bacaf74d4cda0fab1f716a3982f5023bb4"
+      },
+      "knowledge_flow": {
+        "version": "0.1.1",
+        "sha256": "a0b9d9c5185d626b66946dc02277657f8f7770908dfa0f2232c9b8d9db59cbbb"
+      },
+      "field_values": {
+        "version": "0.1.3",
+        "sha256": "4df6fc90cadd7190e88242ba9e02000aa835bb83d6419de4c0f851957d9f8464"
+      },
+      "agent_staff": {
+        "version": "0.1.2",
+        "sha256": "774538fb62c3308a8801aed62130190c912dfba68bcb462626aa0550c723cf68"
+      },
+      "social_value": {
+        "version": "0.3.9",
+        "sha256": "b77b17465ecfdd95abfea753a6d2823eba23791d7f7b1d280ba72aa3d8ee06d1"
+      },
+      "earth": {
+        "version": "0.1.1",
+        "sha256": "1b58046693b09be2b9dd271bbb6692891e78c49b44e8cad21f5f87ebe44f9d8c"
+      },
+      "info_commons": {
+        "version": "0.1.1",
+        "sha256": "7e513fb9eb06145b18254d2798451420fdd226cbd3463fb43222cfac66b49202"
+      }
+    }
+  }
+}

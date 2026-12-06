@@ -1,0 +1,20 @@
+name: Affected by an ASHA record
+description: A published ASHA record describes a system you own or use, and something in it is wrong.
+labels: ["record"]
+body:
+  - type: markdown
+    attributes:
+      value: Records in this repo are document-level readings, not audits. Corrections are welcome and will be logged in the record's history.
+  - type: input
+    id: record
+    attributes:
+      label: Record
+      description: File path, e.g. examples/artex/ARTEX_ASHA_0.5_describe.md
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What is wrong, with a source if you have one
+    validations:
+      required: true

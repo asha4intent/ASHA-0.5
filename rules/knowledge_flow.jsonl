@@ -1,0 +1,2 @@
+{"id": "KF-01", "check": "block_present", "block": "knowledge_flow", "level": "E", "message": "knowledge_flow is declared but its knowledge_flow: block was not found."}
+{"id": "KF-02", "check": "invariants_present", "ids": ["INV-KF-01", "INV-KF-02", "INV-KF-03", "INV-KF-04"], "level": "E", "message": "knowledge_flow is declared but this invariant is absent."}

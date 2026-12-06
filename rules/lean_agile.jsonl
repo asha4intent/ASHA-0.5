@@ -1,0 +1,2 @@
+{"id": "LA-01", "check": "block_present", "block": "lean_agile", "level": "E", "message": "lean_agile is declared but its lean_agile: block was not found."}
+{"id": "LA-02", "check": "invariants_present", "ids": ["INV-LA-01", "INV-LA-02", "INV-LA-03", "INV-LA-04"], "level": "E", "message": "lean_agile is declared but this invariant is absent."}

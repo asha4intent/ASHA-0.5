@@ -1,0 +1,32 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pins and structure (A-07, M-01 to M-04)
+        run: python3 -I tools/compose.py verify ASHA_intent.md
+      - name: core/ + trunks/ recompose to ASHA_intent.md
+        run: |
+          python3 -I tools/compose.py compose core/core.md trunks -o "$RUNNER_TEMP/ASHA_intent.md"
+          cmp "$RUNNER_TEMP/ASHA_intent.md" ASHA_intent.md
+      - name: rules/ matches trunks/
+        run: python3 -I tools/extract_rules.py --check
+      - name: rules/builds.json lists this build
+        run: python3 -I tools/builds.py --check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reviewer tests (one clean record, one broken copy per rule)
+        run: node tools/test-review.mjs

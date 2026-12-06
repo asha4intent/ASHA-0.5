@@ -1,0 +1,3 @@
+{"id": "IC-01", "check": "block_present", "block": "info_commons", "level": "E", "message": "info_commons is declared but its info_commons: block was not found."}
+{"id": "IC-02", "check": "invariants_present", "ids": ["INV-IC-01", "INV-IC-02", "INV-IC-03", "INV-IC-04", "INV-IC-05"], "level": "E", "message": "info_commons is declared but this invariant is absent."}
+{"id": "IC-03", "check": "required_keys", "block": "info_commons", "keys": ["applies", "outputs_public", "provenance", "likeness", "checkability", "correction"], "allow_unknown": true, "level": "E", "message": "missing or a placeholder. Fill it or write UNKNOWN."}

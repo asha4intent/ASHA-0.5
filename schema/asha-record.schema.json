@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/asha4intent/ASHA-0.5/schema/asha-record.schema.json",
+  "title": "ASHA 0.5 record (draft)",
+  "description": "Draft schema for the front matter of a filled ASHA 0.5 record. Covers identity, lifecycle and trunk selection only; trunk blocks are checked by the rules in rules/. UNKNOWN is a legal value wherever a fact may be missing, and it is never a pass. © 2026 Srinivasa M. Kasturi — CC BY 4.0 — Excavated with AI",
+  "type": "object",
+  "required": [
+    "intent_id",
+    "title",
+    "asha_version",
+    "trunks",
+    "mode",
+    "profile",
+    "status",
+    "owner",
+    "approver"
+  ],
+  "properties": {
+    "intent_id": {
+      "type": "string",
+      "pattern": "^INT-[0-9]{4}-[A-Za-z0-9-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "asha_version": {
+      "const": "0.5.0"
+    },
+    "asha_build": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Build stamp of the template this record was filled from."
+    },
+    "width_from": {
+      "type": "string"
+    },
+    "audit_template_version": {
+      "type": "string"
+    },
+    "claasiq_version": {
+      "type": "string"
+    },
+    "trunks": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "business_logic",
+          "lean_agile",
+          "knowledge_flow",
+          "field_values",
+          "agent_staff",
+          "social_value",
+          "earth",
+          "info_commons"
+        ]
+      },
+      "contains": {
+        "const": "business_logic"
+      },
+      "uniqueItems": true
+    },
+    "trunk_pins": {
+      "description": "Template pins. A filled block never matches its pin (G-M18), so UNKNOWN is allowed in a filled record.",
+      "oneOf": [
+        {
+          "const": "UNKNOWN"
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+ sha256:[0-9a-f]{64}$"
+          }
+        }
+      ]
+    },
+    "answers_digest": {
+      "description": "SHA-256 of the record with this line removed and trailing spaces trimmed, recorded at attestation (AD-01). Closes G-M18.",
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "string",
+          "pattern": "^<.*>$"
+        }
+      ]
+    },
+    "declaration_version": {
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "declare",
+        "describe",
+        "reconcile"
+      ]
+    },
+    "profile": {
+      "enum": [
+        "lite",
+        "standard",
+        "high_assurance"
+      ]
+    },
+    "risk_classified_by": {
+      "type": "string"
+    },
+    "describer": {
+      "enum": [
+        "none",
+        "maker",
+        "seller",
+        "user",
+        "independent"
+      ]
+    },
+    "refutation_review": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "proposed",
+        "approved",
+        "active",
+        "suspended",
+        "closed",
+        "superseded"
+      ]
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "approver": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A human, never the authoring agent (A-02). UNKNOWN allowed in describe mode."
+    },
+    "work_item": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "ai-dlc",
+            "spec",
+            "safe-feature",
+            "feature-hypothesis",
+            "user-story",
+            "other"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string"
+        }
+      }
+    },
+    "parent_intent": {
+      "type": "string"
+    },
+    "supersedes": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "description": "RFC 3339 with UTC offset (AI-05)."
+    },
+    "approved_at": {
+      "type": "string"
+    },
+    "effective_window": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "declare"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "describer": {
+            "const": "none"
+          }
+        }
+      }
+    }
+  ]
+}

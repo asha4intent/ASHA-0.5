@@ -1,0 +1,4 @@
+{"id": "VB-01", "check": "builtin", "name": "versions_real", "level": "E", "message": "asha_version, asha_build and every trunk version and pin must match a published build (rules/builds.json)."}
+{"id": "A-04", "check": "builtin", "name": "core_invariants", "level": "E", "message": "INV-01 to INV-09 are present, each with its own lens tag, each defined once, never renumbered."}
+{"id": "EV-01", "check": "builtin", "name": "closed_at_source", "level": "E", "message": "Closed at needs a source, and a describe is never closed."}
+{"id": "EV-02", "check": "builtin", "name": "event_ticks_source", "level": "E", "message": "every ticked event class names where its record is."}
