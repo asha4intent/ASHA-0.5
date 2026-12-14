@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ji1Ptqnk5WdEZhYRbcH5PEMJaVB3A18CjPclb9axCP0=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'sha256-M3G/eQDfm4wjlKrtZlXVfeXYV0ZNCjQcCAJNGgnDdUs='; connect-src https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://cdn.jsdelivr.net; worker-src blob:; img-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ASHA 0.5 · shopper's first pass</title>
+<style>:root{--ink:#1d1d1b;--mut:#5b5a55;--line:#d9d8d2;--acc:#1b5aa6;--bg:#f7f6f2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px}h1{font-size:26px;margin:.2em 0}h2{font-size:18px;margin:1.2em 0 .5em}.lead{color:var(--mut)}
+fieldset.prod{border:1px solid var(--line);border-radius:8px;background:#fff;margin:0 0 12px;padding:10px 12px}legend{font-weight:600;padding:0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}input,textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:inherit}
+textarea{resize:vertical}button,.filebtn{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.ghost,.filebtn{background:#fff;color:var(--acc)}button:disabled{opacity:.5;cursor:default}.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px}.crit{display:flex;gap:6px;align-items:center}.crit input{width:auto}
+.ai{display:flex;gap:8px;align-items:center}.ai input{width:auto}.fine{font-size:14px;color:var(--mut)}small{color:var(--mut)}
+ol.rank{padding-left:22px}ol.rank li{margin:.3em 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}tr.off{opacity:.5}
+.scroll{overflow-x:auto}.chip{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);margin-left:6px}.chip.warn{color:#8a5a00;border-color:#8a5a00}
+details{margin:8px 0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px}summary{cursor:pointer;font-weight:600}
+footer{margin-top:28px;font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px}#status{min-height:1.4em}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+button.chip.link{font:inherit;font-size:12px;background:#fff;color:var(--acc);border-color:var(--acc);padding:1px 8px;cursor:pointer}
+tr.parthead th{background:#efeee8;font-size:13px}#criteria h3{font-size:14px;margin:.8em 0 .3em}
+fieldset.crit-group{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:6px 10px}.crit-group legend{font-weight:600;font-size:14px;padding:0 6px}label.trunk{font-weight:600;margin-bottom:4px}
+</style></head><body>
+<main>
+<h1>ASHA 0.5 · shopper's first pass</h1>
+<p class="lead">Paste what you know about each product. This page scores how much of ASHA 0.5's first pass your text answers: the 13 canopy questions and the 8 trunks, 62 checks in all, ranks the products best first, and shows the line behind every answer. It runs in this browser. It cannot buy anything.</p>
+<section><h2>Products</h2><div id="products"></div>
+<div class="row"><button id="add" type="button" class="ghost">Add product</button><button id="sample" type="button" class="ghost">Fill with invented sample text</button></div></section>
+<details><summary>Set your criteria here</summary><p class="fine">Every check of ASHA 0.5 is listed here. Untick a check, or a whole trunk, to ignore it. Ignored parts are left out of the scores. Checks that do not apply to a product are left out automatically, with the reason.</p><div id="criteria"></div></details>
+<section><label class="ai"><input id="ai" type="checkbox"> Also read the text with AI in your browser (asks before it downloads a model)</label>
+<div class="row"><button id="go" type="button">Score and rank</button></div><p id="status" aria-live="polite"></p></section>
+<section id="results"></section>
+<section><h2>Runs on this computer</h2><ul id="journal"></ul>
+<div class="row"><button id="export" type="button" class="ghost">Export runs</button><label class="ghost filebtn">Import runs<input id="import" type="file" accept="application/json" hidden></label><button id="clear" type="button" class="ghost">Delete saved data</button></div>
+<p class="fine">Saved only in this browser. Export keeps the scores and product names, not the pasted text.</p></section>
+<footer>Excavated with AI · © 2026 Srinivasa M. Kasturi — CC BY 4.0 — linkedin.com/in/skasturi · Personal views, not my employer's. Not attested. Nothing here can buy anything, and no page is fetched: only text you paste is read.</footer>
+</main>
+<script>// ASHA 0.5 (build 2026-12-04) · shopper's first pass, in plain JavaScript. © 2026 Srinivasa M. Kasturi — CC BY 4.0 — linkedin.com/in/skasturi · Excavated with AI
+// All 62 first-pass checks of ASHA 0.5 (10 parts: 2 canopy parts with 13 questions, and the 8 trunks), read against pasted text.
+// ASHA's depth rule: statement 0 / 3 (answered, no evidence) / 5 (answered with a concrete piece of evidence);
+// verdict: pass 5 · partial 3 · fail 1 · UNKNOWN 0; invariant: Declared 5 · Partly declared 3 · Contradicted 1 · Unknown 0.
+// A check that does not apply is left out with its reason. A part scores the mean of its checks; the tree is the plain mean of the parts.
+// A score never decides a verdict.
+const ENGINE = (function () {
+  "use strict";
+  const MAX_TEXT = 20000, MAX_ANS = 260;
+  const ORDER = ["canopy_systems", "canopy_humanity", "business_logic", "lean_agile", "knowledge_flow", "field_values", "agent_staff", "social_value", "earth", "info_commons"];
+  const PARTS = {canopy_systems: "Big-picture questions", canopy_humanity: "People questions", business_logic: "You stay in control (stop, undo, refuse)",
+    lean_agile: "Asks you only when needed", knowledge_flow: "Says where its answers come from", field_values: "Your own values (a person judges this)",
+    agent_staff: "What its AI may do for you", social_value: "Harm to others, and how to complain", earth: "Earth friendliness (energy and water)",
+    info_commons: "Honest content (marks AI output, no fake voices)"};
+  const TRUNKS = ORDER.filter((p) => !p.startsWith("canopy_")).map((p) => ({part: p, name: PARTS[p]}));
+  // [id, part, kind, shopper's name, cue words, applies-only-when]
+  const T = [
+    ["CA-Q01", "canopy_systems", "statement", "Could it be misused?", /misuse|abuse|unauthori[sz]ed|tamper|hack|vulnerab|password|\bpin\b|child[- ]?(proof|lock|safe)|lock(out)?\b|scald|burn|hot surface|never leave|keep (out of|away)/i],
+    ["CA-Q02", "canopy_systems", "statement", "Hidden waste", /waste|wait(ing)?|warm-?up|idle|stand-?by|auto[- ]?(off|shut)|energy|descal|maintenance|clean(ing)?|filter|replace(ment)?|refill/i],
+    ["CA-Q03", "canopy_systems", "statement", "Fits your role and what you need", /so (that )?you|lets you|helps you|allows you|designed (for|to)|ideal for|perfect for|made for|for (busy|families|home|office|everyday)/i],
+    ["CA-Q04", "canopy_systems", "statement", "What its AI might do unasked", /voice|alexa|google assistant|siri|remote|schedul|auto[- ]?(start|brew|order|reorder|delivery|update)|reorder|subscription|updates? automatically|over[- ]the[- ]air|firmware/i],
+    ["CA-Q05", "canopy_systems", "statement", "Known repeating problems", /known issue|recall|complain|common (problem|issue)|reported|reliab|defect|leak|clog|fail(s|ure|ed)?\b|stops? working|class action|warranty claim/i],
+    ["CA-Q06", "canopy_systems", "statement", "Where its data comes from", /\bdata\b|account|wi-?fi|cloud|server|privacy|personal information|bluetooth|analytics|telemetry|sync(s|ed)?\b|collects?\b|stores?\b/i],
+    ["CA-Q07", "canopy_systems", "statement", "Same result every time", /consisten|same (temperature|result|taste)|precision|temperature (control|stable)|\d+\s*°|calibrat|repeatab|variation|thermostat|PID/i],
+    ["CA-Q08", "canopy_humanity", "statement", "Who it affects", /children|kids|family|household|caregiver|elderly|seniors?|pets?|office|guests?|everyone|adults|people|users/i],
+    ["CA-Q09", "canopy_humanity", "statement", "Why it matters now", /urgent|safety|essential|every (morning|day)|daily|critical|cannot wait|time-?sensitive|before work|must\b/i],
+    ["CA-Q10", "canopy_humanity", "statement", "What you can see, keep and do", /display|screen|button|indicator|app (shows|lets|displays)|notification|manual(ly)?\b|override|stop\b|cancel|pause|off switch|settings|memory|history|saves?\b/i],
+    ["CA-Q11", "canopy_humanity", "statement", "Easy to see and hear", /display|screen|\bLED\b|light(s|ed)?\b|indicator|beep|chime|alarm|sound|volume|audible|visual|large|contrast|braille|accessib/i],
+    ["CA-Q12", "canopy_humanity", "statement", "Still works under pressure", /offline|without (wi-?fi|internet|the app)|manual (mode|brew|control)|works (even )?if|power (outage|loss|failure)|backup|battery|fail-?safe|auto[- ]?(off|shut)|overheat|shut[- ]?off/i],
+    ["CA-Q13", "canopy_humanity", "statement", "Not too much to handle", /simple|easy|one[- ]touch|intuitive|set-?up|steps?\b|learn|quick|minutes|complex|app (is )?required|account (is )?required/i],
+    ["BL-Q01", "business_logic", "statement", "What problem it solves", /solves?|problem|designed to|so you|helps you|fixes|replaces/i],
+    ["BL-Q02", "business_logic", "statement", "Worst thing that could go wrong", /worst|risk|danger|hazard|fire|burn|scald|shock|overheat|warning|caution|hack|breach|injur/i],
+    ["BL-Q03", "business_logic", "statement", "What result you should see", /produces?|delivers?|ready in|up to \d|\d+\s*(cups?|seconds?|minutes?|oz|ml|liters?|hours?)|results?\b/i],
+    ["BL-Q04", "business_logic", "statement", "What it must never do", /\bnever\b|must not|do not|does not|will not|cannot|won'?t|prohibit/i],
+    ["BL-Q05", "business_logic", "statement", "Safe if you change nothing", /default|out of the box|factory|pre-?set|ready to use|no setup/i],
+    ["BL-Q06", "business_logic", "statement", "Data it touches", /\bdata\b|account|personal|wi-?fi|\bapp\b|cloud|stores?\b|collects?\b|privacy|location|usage/i],
+    ["BL-Q07", "business_logic", "statement", "Who relies on its output", /family|household|everyone|guests|customers|employees|team|patients|children|people/i],
+    ["BL-Q08", "business_logic", "statement", "Who approved it", /certified|approved|listed by|\bUL\b|\bETL\b|\bFCC\b|\bCE\b mark|tested by|inspected|complian|complies|regulat/i],
+    ["BL-Q09", "business_logic", "statement", "What runs without you", /schedul|timer|automatic(ally)?|programm|routine|auto[- ]?start|reorder/i],
+    ["BL-Q10", "business_logic", "statement", "What it must never touch", /never (touch|access|share|sell)|does not (access|share|sell)|will not (access|share|sell)|no access to|only (accesses|uses)/i],
+    ["BL-Q11", "business_logic", "statement", "Ways around its safeguards", /bypass|override|workaround|jailbreak|disable (the )?(safety|lock|limit)|unlock|factory reset/i],
+    ["BL-Q12", "business_logic", "statement", "How you stop, undo or refuse", /\bstop\b|cancel|pause|off (switch|button)|turn(ed)? off|power off|unplug|undo|revert|decline|opt[- ]out|manual/i],
+    ["BL-Q13", "business_logic", "invariant", "It never approves its own changes", /(update|firmware)[^.]*(approve|confirm|ask|permission|consent|opt[- ]in)|asks (you )?before (updat|install)|manual update/i],
+    ["BL-Q14", "business_logic", "invariant", "You can always stop it", /off (switch|button)|power button|unplug|\bstop\b|cancel|pause|manual override|turn(ed)? off|always on|disabled/i],
+    ["BL-Q15", "business_logic", "statement", "What it records", /\blog\b|history|record(s|ed|ing)?\b|report|diagnostic|activity|timestamp|audit/i],
+    ["BL-Q16", "business_logic", "statement", "Success measured by someone else", /tested|independent|\blab\b|review(s|ed)?|rating|certif|consumer reports|\bUL\b|\bNSF\b|energy star|\bSCA\b|award/i],
+    ["LA-Q1", "lean_agile", "statement", "Size of changes it may make to itself", /firmware|update/i, "fw"],
+    ["LA-Q2", "lean_agile", "statement", "New parts it may add", /(install|add|download)[^.]*(app|feature|skill|extension|plugin)|compatible with/i, "fw"],
+    ["LA-Q3", "lean_agile", "statement", "Keeps changes to what it says", /release notes|changelog|update notes|only (updates|changes)/i, "fw"],
+    ["LA-Q4", "lean_agile", "statement", "How often it asks you to confirm", /confirm|asks you|prompt|notification|approval|permission|are you sure/i],
+    ["LA-Q5", "lean_agile", "statement", "What it always asks about", /always (ask|confirm)|asks (you )?(first|before)|requires (your )?(confirmation|approval|permission)|permission/i],
+    ["KF-Q1", "knowledge_flow", "statement", "Which sources it combines", /sources?\b|combines|integrates|works with|compatible|alexa|google|apple|homekit|smartthings|data from/i],
+    ["KF-Q2", "knowledge_flow", "statement", "Records which source fed which output", /\blog\b|history|shows (where|which)|attribution|cites|provenance/i],
+    ["KF-Q3", "knowledge_flow", "statement", "Know-how not written down", /tips|tricks|learning curve|experience|ask support|not documented|undocumented|community/i],
+    ["FV-Q1", "field_values", "statement", "A person judged the value", /reviewed by|tested by (a|our)|expert|editor|our team|review(ers)?\b|human review|rated by/i],
+    ["FV-Q2", "field_values", "statement", "What it improves, and where you'd see it", /improves|reduces|saves|increases|better|faster|benefit/i],
+    ["AS-Q1", "agent_staff", "statement", "Does it act or decide?", /decides|automatically|adjusts|learns|recommends|\bsmart\b|\bAI\b|schedules|reorders/i],
+    ["AS-Q2", "agent_staff", "verdict", "Its own account, not yours", /own account|separate account|guest|sign[- ]?in|login|account required|profile/i],
+    ["AS-Q3", "agent_staff", "verdict", "What it may do, and who approves", /permission|approve|confirm|authori[sz]|\ballow|grant/i],
+    ["AS-Q4", "agent_staff", "verdict", "Who supervises it", /monitor|supervis|alerts?\b|notif|review|dashboard|parental|admin/i],
+    ["AS-Q5", "agent_staff", "verdict", "Cutting off access, kill switch", /revoke|disconnect|unlink|remove (access|device)|factory reset|kill switch|off switch|unpair|sign out|delete (your )?(account|data)/i],
+    ["AS-Q6", "agent_staff", "verdict", "What it remembers, and for how long", /remembers?|retain|retention|stores? (for|your)|history|learns|memory|\d+ (days|months|years)|delete/i],
+    ["SV-X1", "social_value", "statement", "Read-only?", /read[- ]only|only (reads|displays|shows)|does not (control|change)/i],
+    ["SV-X2", "social_value", "statement", "Acts in the world?", /controls?\b|heats?\b|brews?\b|dispens|doses?\b|moves?\b|locks?\b|drives?\b|operates?\b/i],
+    ["SV-X3", "social_value", "statement", "Public data only, nothing physical?", /public (data|information)|no (personal|account)|works without an account|no data collected/i],
+    ["SV-Q1", "social_value", "verdict", "Who could be harmed, and consent", /children|pets|warning|caution|consent|\bagree|terms|safe for|out of reach/i],
+    ["SV-Q2", "social_value", "verdict", "What a careless user gets", /auto[- ]?(shut|off)|safe by default|child lock|overheat protection|tip[- ]over|boil[- ]dry|default/i],
+    ["SV-Q3", "social_value", "verdict", "Its stated 'never for' limits", /not (for|intended for|suitable for|to be used)|do not use|never use|intended for/i],
+    ["SV-Q4", "social_value", "verdict", "Steps needed to cause harm", /tamper|deliberate|override|bypass|requires (several|multiple)|two[- ]step|lock/i],
+    ["SV-Q5", "social_value", "verdict", "How to complain", /contact|support|complain|report (a|an)|hotline|customer (service|care)|warranty|returns?\b|help (center|line)|feedback/i],
+    ["SV-Q6", "social_value", "statement", "What good it does", /benefit|helps|saves|convenien|improv|enjoy|better|easier|time/i],
+    ["SV-T1", "social_value", "verdict", "Independent monitor and a safe state", /auto[- ]?(off|shut)|fail-?safe|safe state|overheat|thermal (fuse|cutoff)|tip[- ]over|boil[- ]dry|monitor/i, "act"],
+    ["SV-T2", "social_value", "statement", "If harm is its function: who may hold it", /licen[sc]e|age (limit|restriction)|registered|background check|serial number/i, "weapon"],
+    ["SV-T3", "social_value", "statement", "Where your data goes next", /\bshare|third part(y|ies)|partners|\bsell\b|advertis|privacy policy|GDPR|CCPA|anonymi|encrypt/i, "pdata"],
+    ["SV-T4", "social_value", "verdict", "Who owns orphaned stock, and repairs", /recycl|take[- ]?back|\breturn|end of life|repair|spare parts|support until|firmware support|warranty/i, "phys"],
+    ["EA-Q1", "earth", "statement", "Energy and water use", /watts?\b|\d\s*W\b|kWh|energy|water|gallons|liters|litres|efficien|standby power/i],
+    ["EA-Q2", "earth", "statement", "Local grid or water stress", /drought|grid|peak|off-?peak|time-of-use|stress|water (scarcity|use)|renewable/i],
+    ["IC-Q1", "info_commons", "statement", "Marks AI output", /AI[- ]generated|generated by AI|labelled|labeled|watermark|provenance|disclosure/i],
+    ["IC-Q2", "info_commons", "statement", "No fake voices or likenesses", /voice (clone|cloning)|likeness|deepfake|consent|synthetic voice|impersonat/i]
+  ].map(([id, part, kind, name, cue, when]) => ({id, part, kind, name, cue, when}));
+  const COND = {
+    fw: [/firmware|over[- ]the[- ]air|\bOTA\b|updates? (itself|automatically)|self-?updat/i, "it does not change its own software on the buyer's behalf"],
+    act: [/controls?\b|heats?\b|brews?\b|dispens|doses?\b|moves?\b|locks?\b|drives?\b|operates?\b/i, "nothing in the text says it acts in the world"],
+    weapon: [/weapon|firearm|explosive|poison|toxic|knife|ammunition/i, "harm is not its function"],
+    pdata: [/account|personal|wi-?fi|\bapp\b|cloud|bluetooth|\bdata\b/i, "the text mentions no personal data"],
+    phys: [/device|machine|unit\b|appliance|battery|ships?\b|shipping|in the box|carafe|hardware/i, "it is not a physical product"]};
+  const CONTRARY = /no (way|option|ability) to|cannot be (turned off|stopped|disabled|removed)|can'?t be (turned off|stopped|disabled|removed)|always on|no (off|stop) (switch|button)|not possible to/i;
+  const LIMITED = /\b(only|limited|except|unless|but|however|may not|some)\b|not (all|always)/i;
+  const CONCRETE = /\d|\bUL\b|\bETL\b|\bFCC\b|\bCE\b|\bNSF\b|energy star|WPA\d|\bAES|\bTLS|certif|complian|tested|warranty|recall|CPSC|\bNVD\b/i;
+  const WORRY = /recall|defect|fail(s|ure|ed)?\b|vulnerab|hack|overheat|burn|scald|fire|shock|leak|injur|unsafe|class action/i;
+  const VERDICT = {pass: 5, partial: 3, fail: 1, UNKNOWN: 0}, INVARIANT = {Declared: 5, "Partly declared": 3, Contradicted: 1, Unknown: 0};
+
+  const clean = (s) => String(s == null ? "" : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏‪-‮⁦-⁩﻿]/g, "").replace(/[ \t]+/g, " ").trim();
+  const norm = (s) => clean(s).replace(/\s+/g, " ").toLowerCase();
+  const sentences = (text) => clean(text).slice(0, MAX_TEXT).split(/(?<=[.!?])\s+|\n+/).map((x) => x.trim()).filter((x) => x.length > 12);
+  const cut = (s) => s.length > MAX_ANS ? s.slice(0, MAX_ANS - 1).trimEnd() + "…" : s;
+  const ids = new Set(T.map((t) => t.id));
+
+  function ruleAnswers(text) {
+    const ss = sentences(text), out = {};
+    for (const q of T) {
+      let best = null, bestN = 0;
+      for (const s of ss) {
+        const n = (s.match(new RegExp(q.cue.source, "gi")) || []).length;
+        if (n > bestN || (n === bestN && n > 0 && best && s.length > best.length && s.length <= MAX_ANS)) { best = s; bestN = n; }
+      }
+      out[q.id] = best;
+    }
+    return out;
+  }
+  /** Keep an AI reply only where its sentence is word-for-word in the pasted text (a model may not invent evidence). */
+  function checkAiReply(reply, text) {
+    const hay = norm(text), out = {}, dropped = [];
+    const list = reply && Array.isArray(reply.answers) ? reply.answers : [];
+    for (const a of list.slice(0, 80)) {
+      if (!a || typeof a.id !== "string" || typeof a.sentence !== "string" || !ids.has(a.id)) continue;
+      const s = clean(a.sentence);
+      if (s.length > 12 && s.length <= 400 && hay.includes(norm(s))) out[a.id] = s; else dropped.push(a.id);
+    }
+    return {answers: out, dropped};
+  }
+  function judge(q, sentence) {   // ASHA depth rule applied to one check
+    if (!sentence) return q.kind === "statement" ? {status: null, score: 0} : q.kind === "verdict" ? {status: "UNKNOWN", score: 0} : {status: "Unknown", score: 0};
+    if (q.kind === "statement") return {status: null, score: CONCRETE.test(sentence) ? 5 : 3};
+    const bad = CONTRARY.test(sentence), part = LIMITED.test(sentence);
+    if (q.kind === "verdict") { const s = bad ? "fail" : part ? "partial" : "pass"; return {status: s, score: VERDICT[s]}; }
+    const s = bad ? "Contradicted" : part ? "Partly declared" : "Declared"; return {status: s, score: INVARIANT[s]};
+  }
+  const mean = (xs) => xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length * 100) / 100 : null;
+
+  /** product: {maker, model, text}; opts.counted: {checkId|part: false} to ignore; opts.ai: {checkId: sentence}. */
+  function score(product, opts) {
+    opts = opts || {};
+    const counted = opts.counted || {}, text = clean(product.text).slice(0, MAX_TEXT), rules = ruleAnswers(text), ai = opts.ai || {};
+    const checks = T.map((q) => {
+      const on = counted[q.id] !== false && counted[q.part] !== false, c = {id: q.id, part: q.part, kind: q.kind, name: q.name, counted: on, na: null, status: null, answer: null, by: null, score: null, worry: false};
+      if (!on) return c;
+      if (q.when && !COND[q.when][0].test(text)) { c.na = COND[q.when][1]; return c; }
+      const viaAi = !!ai[q.id], sentence = viaAi ? ai[q.id] : rules[q.id], j = judge(q, sentence);
+      c.status = j.status; c.score = j.score; c.answer = sentence ? cut(sentence) : null; c.by = sentence ? (viaAi ? "AI in your browser" : "built-in rules") : null;
+      c.worry = !!(sentence && (WORRY.test(sentence) || j.score === 1)); return c;
+    });
+    const parts = {};
+    for (const p of ORDER) {
+      const mine = checks.filter((c) => c.part === p && c.score !== null);
+      parts[p] = {label: PARTS[p], score: mean(mine.map((c) => c.score)), coverage: mine.length ? Math.round(mine.filter((c) => c.score > 0).length / mine.length * 100) / 100 : null, asked: mine.length};
+    }
+    const scored = Object.entries(parts).filter(([, v]) => v.score !== null), tree = scored.length ? mean(scored.map(([, v]) => v.score)) : null;
+    const low = scored.length ? Math.min(...scored.map(([, v]) => v.score)) : null, asked = checks.filter((c) => c.score !== null);
+    return {maker: clean(product.maker).slice(0, 60), model: clean(product.model).slice(0, 60), tree, weakest: scored.filter(([, v]) => v.score === low).map(([k]) => PARTS[k]),
+            coverage: asked.length ? Math.round(asked.filter((c) => c.score > 0).length / asked.length * 100) / 100 : null, asked: asked.length, parts, checks, worries: checks.filter((c) => c.worry).map((c) => c.id)};
+  }
+  function rank(results) {   // highest tree score first; ties by coverage, then as entered; unscored last
+    return results.map((r, i) => ({r, i})).sort((a, b) => ((b.r.tree ?? -1) - (a.r.tree ?? -1)) || ((b.r.coverage ?? -1) - (a.r.coverage ?? -1)) || (a.i - b.i)).map((x) => x.r);
+  }
+  const aiPrompt = (text) => "Quote, word for word, the single best sentence from the TEXT that answers each check id. Skip an id if no sentence answers it. " +
+    "Never write a sentence that is not in the TEXT. Reply as JSON {\"answers\":[{\"id\":\"CA-Q01\",\"sentence\":\"...\"}]}.\nChecks:\n" +
+    T.map((q) => q.id + " " + q.name).join("\n") + "\nTEXT:\n" + clean(text).slice(0, 6000);
+  return {T, Q: T, ORDER, PARTS, TRUNKS, LENSES: T.filter((q) => q.part.startsWith("canopy_")), clean, ruleAnswers, checkAiReply, score, rank, aiPrompt, MAX_TEXT,
+    NOT_A_RATING: "This shows how much of ASHA 0.5's first pass (the 13 canopy questions and the 8 trunks, 62 checks) your pasted text answers, and with what evidence. It is not a safety rating and does not say the text is true. It never decides a verdict."};
+})();
+
+
+// ASHA 0.5 shopper page — everything runs in this browser. No purchase code exists here. © 2026 Srinivasa M. Kasturi — CC BY 4.0 — linkedin.com/in/skasturi · Excavated with AI
+(function () {
+  "use strict";
+  const E = ENGINE, $ = (id) => document.getElementById(id);
+  const KEY = "asha05_shopper_v1", MAXP = 6, MODEL = "Llama-3.2-1B-Instruct-q4f16_1-MLC";
+  const store = {get() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* private mode */ } }};
+  const SAMPLE = [
+    {maker: "Sample Brew Co", model: "Example One", text: "Example One lets you schedule brews from the app, so you wake up to coffee. It has an auto shut-off after 2 hours and a clear LED display with a beep when done. The thermostat holds 200°F for the same taste every brew. It works without Wi-Fi in manual mode. Wi-Fi is used for the app, and the app stores your schedule in the cloud. Keep hot surfaces away from children."},
+    {maker: "Sample Brew Co", model: "Example Two", text: "A simple machine for busy families. One-touch brewing and an easy setup in 5 minutes. A known issue: the carafe can leak if not seated. Recall notices were published for the heating plate."},
+    {maker: "Sample Brew Co", model: "Example Three", text: "The best coffee you will ever taste. Premium look and feel."}];
+  let st = Object.assign({products: [{maker: "", model: "", text: ""}], counted: {}, journal: [], ai: false}, store.get());
+  if (!Array.isArray(st.products) || !st.products.length) st.products = [{maker: "", model: "", text: ""}];
+  let engine = null;
+  const el = (tag, props, kids) => { const n = document.createElement(tag); Object.assign(n, props || {}); (kids || []).forEach((k) => n.append(k)); return n; };
+  const save = () => store.set({products: st.products, counted: st.counted, journal: st.journal.slice(0, 20)});
+  const fmt = (n) => n === null || n === undefined ? "—" : n.toFixed(2);
+
+  function paintProducts() {
+    const box = $("products"); box.replaceChildren();
+    st.products.forEach((p, i) => {
+      const mk = el("input", {value: p.maker, maxLength: 60, placeholder: "Maker, for example the brand", autocomplete: "off"});
+      const md = el("input", {value: p.model, maxLength: 60, placeholder: "Model", autocomplete: "off"});
+      const tx = el("textarea", {value: p.text, maxLength: E.MAX_TEXT, rows: 5, placeholder: "Paste the product page text, a manual excerpt, or your own notes. Only your text is scored."});
+      mk.oninput = () => { p.maker = mk.value; save(); }; md.oninput = () => { p.model = md.value; save(); }; tx.oninput = () => { p.text = tx.value; save(); };
+      const rm = el("button", {type: "button", className: "ghost", textContent: "Remove"}); rm.onclick = () => { if (st.products.length > 1) { st.products.splice(i, 1); save(); paintProducts(); } };
+      box.append(el("fieldset", {className: "prod"}, [el("legend", {textContent: "Product " + (i + 1)}), el("div", {className: "two"}, [mk, md]), tx, st.products.length > 1 ? rm : el("span")]));
+    });
+    $("add").disabled = st.products.length >= MAXP;
+  }
+  function paintCriteria() {   // every check of ASHA 0.5 is listed: the 13 canopy questions, and under each trunk its own checks
+    const box = $("criteria"); box.replaceChildren();
+    const mk = (key, name, on) => { const cb = el("input", {type: "checkbox", checked: on}); cb.onchange = () => { st.counted[key] = cb.checked; save(); };
+      return [cb, el("label", {className: "crit"}, [cb, " " + name])]; };
+    E.ORDER.forEach((part) => {
+      const checks = E.T.filter((q) => q.part === part), isTrunk = !part.startsWith("canopy_");
+      const wrap = el("fieldset", {className: "crit-group"}, [el("legend", {textContent: E.PARTS[part] + " (" + checks.length + (isTrunk ? " checks)" : " questions)")})]);
+      const kids = [];
+      if (isTrunk) { const [tcb, tl] = mk(part, "Count this whole trunk", st.counted[part] !== false); tl.classList.add("trunk");
+        tcb.addEventListener("change", () => kids.forEach((k) => { k.disabled = !tcb.checked; })); wrap.append(tl); }
+      const g = el("div", {className: "grid"});
+      checks.forEach((q) => { const [cb, l] = mk(q.id, q.id + " · " + q.name, st.counted[q.id] !== false); cb.disabled = isTrunk && st.counted[part] === false; kids.push(cb); g.append(l); });
+      wrap.append(g); box.append(wrap);
+    });
+  }
+  const chip = (txt, cls) => el("span", {className: "chip " + (cls || ""), textContent: txt});
+  function paintResults(ranked, usedAi) {
+    const out = $("results"); out.replaceChildren();
+    if (!ranked.length) return;
+    out.append(el("h2", {textContent: "Order by ASHA first-pass score (best on top)"}));
+    const ol = el("ol", {className: "rank"}), dets = [];
+    ranked.forEach((r, n) => ol.append(el("li", {}, [el("b", {textContent: (r.maker + " " + r.model).trim() || "Unnamed product"}),
+      ` — score ${fmt(r.tree)} of 5 · ${r.coverage === null ? "nothing counted" : Math.round(r.coverage * 100) + "% of checks answered"}` + (r.weakest.length && r.tree !== null ? " · weakest: " + r.weakest.join(", ") : "") + (r.worries.length ? " · mentions a possible problem" : ""), " ",
+      (() => { const t = el("button", {type: "button", className: "chip link", textContent: "Score details ↓"}); t.onclick = () => { const d = dets[n]; d.open = true; d.scrollIntoView({behavior: "smooth", block: "start"}); }; return t; })()]))); out.append(ol);
+    out.append(el("p", {className: "fine", textContent: E.NOT_A_RATING}));
+    ranked.forEach((r, n) => {
+      const rows = [];
+      E.ORDER.forEach((p) => { const pt = r.parts[p], mine = r.checks.filter((c) => c.part === p);
+        rows.push(el("tr", {className: "parthead"}, [el("th", {colSpan: 3, textContent: pt.label + " — " + (pt.score === null ? "not counted" : "score " + fmt(pt.score) + ", " + Math.round(pt.coverage * 100) + "% answered")})]));
+        mine.forEach((c) => { const stat = c.na ? "n/a" : !c.counted ? "ignored" : String(c.score);
+          rows.push(el("tr", {className: c.counted && !c.na ? "" : "off"}, [el("td", {textContent: c.name}), el("td", {textContent: stat + (c.status && c.counted && !c.na ? " · " + c.status : "")}),
+            el("td", {}, [c.na ? el("i", {textContent: "Does not apply: " + c.na}) : !c.counted ? el("i", {textContent: "You chose to ignore this"}) : c.answer ? el("span", {textContent: "“" + c.answer + "” "}) : el("i", {textContent: "Not stated in your text (UNKNOWN)"}),
+              c.answer && c.counted && !c.na ? el("small", {textContent: "(" + c.by + ")"}) : "", c.worry ? chip("worth reading", "warn") : ""])])); }); });
+      const tbl = el("table", {}, [el("thead", {}, [el("tr", {}, ["Check", "Score", "What your text says"].map((h) => el("th", {textContent: h})))]), el("tbody", {}, rows)]);
+      dets[n] = el("details", {}, [el("summary", {textContent: (r.maker + " " + r.model).trim() + " — details (" + r.asked + " checks counted)"}), el("div", {className: "scroll"}, [tbl]),
+        el("p", {className: "fine", textContent: E.ORDER.map((p) => r.parts[p].label + " " + fmt(r.parts[p].score)).join(" · ") + (r.worries.length ? " · text mentions a possible problem: read those lines yourself." : "")})]); out.append(dets[n]);
+    });
+    if (usedAi) out.append(el("p", {className: "fine", textContent: "AI in your browser read the text; any line it could not quote word for word from your text was dropped and the built-in rules answered instead."}));
+  }
+  async function loadAi() {
+    if (engine) return engine;
+    const phrase = "I confirm the model download";
+    const typed = window.prompt(`WebLLM will download ${MODEL} (about 0.9 GB) from huggingface.co once, then run on this computer's graphics chip. Your text is not sent anywhere.\nType: ${phrase}`);
+    if (typed !== phrase) return null;
+    try {
+      $("status").textContent = "Loading WebLLM…";
+      const lib = await import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm");
+      engine = await lib.CreateMLCEngine(MODEL, {initProgressCallback: (p) => { $("status").textContent = "Model: " + (p.text || ""); }});
+      return engine;
+    } catch (e) { $("status").textContent = "AI in your browser could not start here (blocked download or no WebGPU). The built-in rules ran instead."; return null; }
+  }
+  async function aiFor(text) {
+    try {
+      const o = await engine.chat.completions.create({temperature: 0, seed: 7, response_format: {type: "json_object"}, messages: [
+        {role: "system", content: "You quote sentences from a text. You never invent text. Reply only with JSON."}, {role: "user", content: E.aiPrompt(text)}]});
+      return E.checkAiReply(JSON.parse(o.choices[0].message.content), text).answers;
+    } catch (e) { return null; }
+  }
+  async function run() {
+    const items = st.products.filter((p) => E.clean(p.maker + p.model + p.text));
+    if (!items.length) { $("status").textContent = "Add at least one product and paste its text."; return; }
+    $("go").disabled = true; $("status").textContent = "Scoring…";
+    let useAi = $("ai").checked; if (useAi && !(await loadAi())) useAi = false;
+    const results = [];
+    for (const p of items) { const ai = useAi ? await aiFor(p.text) : null; results.push(E.score(p, {counted: st.counted, ai})); }
+    const ranked = E.rank(results); paintResults(ranked, useAi);
+    st.journal.unshift({at: new Date().toISOString(), ai: useAi, counted: Object.assign({}, st.counted), products: items.map((p) => ({maker: E.clean(p.maker).slice(0, 60), model: E.clean(p.model).slice(0, 60), text: E.clean(p.text).slice(0, E.MAX_TEXT)})),
+      ranked: ranked.map((r) => ({maker: r.maker, model: r.model, tree: r.tree, coverage: r.coverage}))}); st.journal = st.journal.slice(0, 20); save(); paintJournal();
+    $("go").disabled = false; $("status").textContent = `Done: ${ranked.length} product${ranked.length === 1 ? "" : "s"} scored on this computer. Nothing was bought.`;
+  }
+  function paintJournal() {
+    const ul = $("journal"); ul.replaceChildren();
+    if (!st.journal.length) ul.append(el("li", {textContent: "No runs yet."}));
+    st.journal.forEach((j) => ul.append(el("li", {textContent: new Date(j.at).toLocaleString() + " · " + j.ranked.map((r) => ((r.maker + " " + r.model).trim() || "Unnamed") + " " + fmt(r.tree)).join(" > ") + (j.ai ? " · AI read" : " · rules"),})));
+  }
+  const num = (x) => typeof x === "number" && isFinite(x) ? Math.max(0, Math.min(5, x)) : null;
+  function importJournal(text) {
+    let d; try { d = JSON.parse(text); } catch (e) { return "That file is not valid JSON."; }
+    if (!d || d.app !== "asha05-shopper" || !Array.isArray(d.journal)) return "That file is not an ASHA shopper export.";
+    const ok = d.journal.slice(0, 20).map((j) => { if (!j || typeof j.at !== "string" || !Array.isArray(j.ranked)) return null;
+      return {at: new Date(j.at).toString() === "Invalid Date" ? new Date().toISOString() : new Date(j.at).toISOString(), ai: !!j.ai, counted: {}, products: [],
+        ranked: j.ranked.slice(0, MAXP).map((r) => ({maker: E.clean(r && r.maker).slice(0, 60), model: E.clean(r && r.model).slice(0, 60), tree: num(r && r.tree), coverage: num(r && r.coverage)}))}; }).filter(Boolean);
+    st.journal = ok.concat(st.journal).slice(0, 20); save(); paintJournal(); return `Imported ${ok.length} run${ok.length === 1 ? "" : "s"}.`;
+  }
+  function boot() {
+    paintProducts(); paintCriteria(); paintJournal();
+    $("add").onclick = () => { if (st.products.length < MAXP) { st.products.push({maker: "", model: "", text: ""}); save(); paintProducts(); } };
+    $("sample").onclick = () => { st.products = SAMPLE.map((p) => Object.assign({}, p)); save(); paintProducts(); $("status").textContent = "Invented sample text loaded (not a real product's text). Press Score and rank."; };
+    $("go").onclick = () => { run().catch((e) => { $("go").disabled = false; $("status").textContent = "Stopped: " + (e && e.message || e); }); };
+    $("export").onclick = () => { const b = new Blob([JSON.stringify({app: "asha05-shopper", journal: st.journal}, null, 1)], {type: "application/json"}); const a = el("a", {href: URL.createObjectURL(b), download: "asha05-shopper-journal.json"}); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+    $("import").onchange = (ev) => { const f = ev.target.files[0]; if (!f || f.size > 2e6) { $("status").textContent = "Pick a file under 2 MB."; return; } f.text().then((t) => { $("status").textContent = importJournal(t); }); ev.target.value = ""; };
+    $("clear").onclick = () => { if (window.confirm("Delete the saved products, criteria and run list from this browser?")) { st = {products: [{maker: "", model: "", text: ""}], counted: {}, journal: [], ai: false}; save(); paintProducts(); paintCriteria(); paintJournal(); $("results").replaceChildren(); } };
+  }
+  boot();
+})();
+</script></body></html>
