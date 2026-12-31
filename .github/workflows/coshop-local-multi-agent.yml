@@ -4,12 +4,17 @@
 name: co-shopper local multi-agent checks
 on:
   push:
+    branches: [main]
     paths: ['examples/coshop/local-multi-agent/**', '.github/workflows/coshop-local-multi-agent.yml']
   pull_request:
     paths: ['examples/coshop/local-multi-agent/**', '.github/workflows/coshop-local-multi-agent.yml']
   workflow_dispatch:
 permissions:
   contents: read
+# A newer push to the same branch or pull request cancels the older, still-running one.
+concurrency:
+  group: coshop-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 defaults:
   run:
     working-directory: examples/coshop/local-multi-agent
@@ -19,7 +24,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # pushes to main: Linux only; pull requests and manual runs: all three systems
+        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -36,12 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {os: ubuntu-latest, browser: chromium}
-          - {os: ubuntu-latest, browser: firefox}
-          - {os: macos-latest, browser: webkit}
-          - {os: windows-latest, browser: msedge}
-          - {os: windows-latest, browser: firefox}
+        include: ${{ fromJSON(github.event_name == 'push' && '[{"os":"ubuntu-latest","browser":"chromium"}]' || '[{"os":"ubuntu-latest","browser":"chromium"},{"os":"ubuntu-latest","browser":"firefox"},{"os":"macos-latest","browser":"webkit"},{"os":"windows-latest","browser":"msedge"},{"os":"windows-latest","browser":"firefox"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env: {CI: "true", COSHOP_BROWSER: "${{ matrix.browser }}"}
@@ -57,7 +58,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # pushes to main: Linux only; pull requests and manual runs: all three systems
+        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env: {CI: "true", COSHOP_BROWSER: "chromium"}
