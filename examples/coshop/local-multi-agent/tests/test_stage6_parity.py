@@ -20,8 +20,8 @@ with open(os.path.join(ROOT, "data", "feeds", "feeds.json"), encoding="utf-8") a
 
 
 def js(opts):
-    out = subprocess.run([NODE, os.path.join(ROOT, "tests", "js", "run_parity.js"), ROOT, json.dumps(opts)],
-                         capture_output=True, text=True, timeout=300)
+    out = subprocess.run([NODE, os.path.join(ROOT, "tests", "js", "run_parity.js"), ROOT, "-"],
+                         input=json.dumps(opts), capture_output=True, text=True, encoding="utf-8", timeout=300)
     d = json.loads(out.stdout)
     if "error" in d:
         raise AssertionError(d["error"])

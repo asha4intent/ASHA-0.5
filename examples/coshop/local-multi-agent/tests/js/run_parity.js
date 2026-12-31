@@ -1,8 +1,8 @@
 // ASHA 0.5.i.coshop.0.1 · tests/js/run_parity.js — run the in-browser runtime under Node and print the asks as JSON.
 // © 2026 Srinivasa M. Kasturi — Apache-2.0 — linkedin.com/in/skasturi · Excavated with AI
-// Usage: node tests/js/run_parity.js <repo root> '<options as JSON>'
+// Usage: node tests/js/run_parity.js <repo root> '<options as JSON, or - to read them from stdin>'
 const fs = require("fs"), path = require("path");
-const root = process.argv[2], opts = JSON.parse(process.argv[3] || "{}");
+const root = process.argv[2], opts = JSON.parse(process.argv[3] === "-" ? fs.readFileSync(0, "utf8") : (process.argv[3] || "{}"));
 const C = require(path.join(root, "page", "core.js"));
 const R = require(path.join(root, "page", "runtime.js"));
 C.load({feeds: JSON.parse(fs.readFileSync(path.join(root, "data/feeds/feeds.json"))),

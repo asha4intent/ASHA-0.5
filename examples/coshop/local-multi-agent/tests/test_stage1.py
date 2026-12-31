@@ -207,7 +207,8 @@ class T10_NoPurchase(unittest.TestCase):
         bad = re.compile(r"""["'](/(buy|order|orders|checkout|cart|pay|payment|payments|purchase))["']|stripe|paypal|card_number|cvv""", re.I)
         hits = []
         for d, _, files in os.walk(ROOT):
-            if any(p in d for p in ("/tests", "/.git", "/asha", "__pycache__")):
+            rel = "/" + os.path.relpath(d, ROOT).replace(os.sep, "/")      # same on every OS, and ignores where the repo sits
+            if any(rel == p or rel.startswith(p + "/") for p in ("/tests", "/.git", "/asha", "/__pycache__")) or "__pycache__" in rel:
                 continue
             for f in files:
                 if f.endswith((".py", ".html", ".js")):

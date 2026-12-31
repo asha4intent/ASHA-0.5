@@ -14,6 +14,7 @@ import time
 import unittest
 
 from common import client, decision, events
+from common.platform_env import WINDOWS
 from common.emit import Emitter, NoEvidence
 from common.signing import AgentKey, KeyRing, canonical, sha256_hex
 from feeds.serve import Feeds
@@ -24,6 +25,28 @@ from log.verify import verify
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUN = "run-test-0002"
 PAGE = "http://127.0.0.1:8800"
+
+
+def kill_unit(proc):
+    """End a unit the hard way, as a crash would. POSIX: its whole process group; Windows: the process."""
+    if WINDOWS:
+        proc.kill()
+    else:
+        os.killpg(proc.pid, signal.SIGKILL)
+
+
+def freeze_unit(proc):
+    """Leave a unit alive but silent. POSIX: SIGSTOP to its group; Windows: NtSuspendProcess."""
+    if WINDOWS:
+        import ctypes
+        k32, nt = ctypes.windll.kernel32, ctypes.windll.ntdll
+        k32.OpenProcess.restype = ctypes.c_void_p
+        h = k32.OpenProcess(0x0800, False, proc.pid)     # PROCESS_SUSPEND_RESUME
+        assert h, "cannot open the unit to suspend it"
+        nt.NtSuspendProcess(ctypes.c_void_p(h))
+        k32.CloseHandle(ctypes.c_void_p(h))
+    else:
+        os.killpg(proc.pid, signal.SIGSTOP)
 
 
 def load_coshop():
@@ -357,7 +380,7 @@ class Warden_Tests(unittest.TestCase):
     def test_WRD_crashed_unit_restarts_after_delay(self):
         self.boot(first_delay=1)
         self.assertTrue(self.wait_state("feeds", "up"))
-        os.killpg(self.w.units["feeds"].proc.pid, signal.SIGKILL)
+        kill_unit(self.w.units["feeds"].proc)
         self.assertTrue(self.wait_state("feeds", "restarting", 5))
         self.assertTrue(self.wait_state("feeds", "up", 15))
         self.assertEqual(self.w.units["feeds"].crashes, 1)
@@ -365,7 +388,7 @@ class Warden_Tests(unittest.TestCase):
     def test_WRD_INV06_silent_unit_is_stopped_and_restarted(self):
         self.boot(first_delay=1, down_after=3)
         self.assertTrue(self.wait_state("feeds", "up"))
-        os.killpg(self.w.units["feeds"].proc.pid, signal.SIGSTOP)   # alive but silent
+        freeze_unit(self.w.units["feeds"].proc)   # alive but silent
         self.assertTrue(self.wait_state("feeds", "restarting", 10))
         self.assertEqual(self.w.units["feeds"].reason, "silent")
         self.assertTrue(self.wait_state("feeds", "up", 15))
@@ -373,7 +396,7 @@ class Warden_Tests(unittest.TestCase):
     def test_WRD_INV16_stopped_unit_is_never_restarted_gap6(self):
         self.boot(first_delay=2)
         self.assertTrue(self.wait_state("feeds", "up"))
-        os.killpg(self.w.units["feeds"].proc.pid, signal.SIGKILL)
+        kill_unit(self.w.units["feeds"].proc)
         self.assertTrue(self.wait_state("feeds", "restarting", 5))
         self.w.kill("feeds")                       # a person stops it during the restart delay
         time.sleep(4)
@@ -419,11 +442,20 @@ class Warden_Tests(unittest.TestCase):
         self.assertGreaterEqual(r["lines"], 5)
 
     def test_WRD_key_files_are_private(self):
-        for f in os.listdir(os.path.join(self.run_dir, "keys")):
-            mode = os.stat(os.path.join(self.run_dir, "keys", f)).st_mode & 0o777
-            self.assertEqual(mode, 0o600, f)
-        self.assertEqual(os.stat(os.path.join(self.run_dir, "keys")).st_mode & 0o777, 0o700)
-        self.assertEqual(os.stat(os.path.join(self.run_dir, "launch.json")).st_mode & 0o777, 0o600)
+        paths = [os.path.join(self.run_dir, "keys", f) for f in os.listdir(os.path.join(self.run_dir, "keys"))]
+        paths += [os.path.join(self.run_dir, "keys"), os.path.join(self.run_dir, "launch.json")]
+        if WINDOWS:      # mode bits mean nothing here: the access list must name this user and no broad group
+            import subprocess
+            user = os.environ["USERNAME"].lower()
+            for path in paths:
+                acl = subprocess.run(["icacls", path], capture_output=True, text=True).stdout.lower()
+                self.assertIn(user + ":", acl, path)
+                for broad in ("everyone", "builtin\\users", "authenticated users"):
+                    self.assertNotIn(broad, acl, path)
+            return
+        for path in paths:
+            want = 0o700 if os.path.isdir(path) else 0o600
+            self.assertEqual(os.stat(path).st_mode & 0o777, want, path)
 
     def test_WRD_warden_never_opens_another_units_key(self):
         with open(os.path.join(ROOT, "warden", "serve.py"), encoding="utf-8") as f:
