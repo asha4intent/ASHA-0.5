@@ -366,8 +366,14 @@ class Warden_Tests(unittest.TestCase):
                 return True
             time.sleep(0.2)
         u = self.w.units[unit]
+        try:    # what the warden would have answered to this unit's own heartbeat
+            key = AgentKey.from_file(unit, os.path.join(self.run_dir, "keys", f"{unit}.key"))
+            beat = client.signed_post(key, self.w.run_id, "warden", self.w._url("warden") + "/heartbeat", {"unit": unit}, timeout=3)
+        except Exception as e:
+            beat = repr(e)
         self.fail(f"{unit}: wanted {state!r}, still {u.state!r} after {timeout}s; reason={u.reason!r}; "
-                  f"process exit code={u.proc.poll() if u.proc else None}")
+                  f"process exit code={u.proc.poll() if u.proc else None}; last_beat={u.last_beat}; "
+                  f"a heartbeat sent now gets {beat}; warden port={self.w.topo['units']['warden']['port']}")
 
     def test_WRD_a_unit_starts_alone_and_answers_health(self):
         """The same start command the warden uses, with the unit's own output kept, so a slow or stuck start can be explained."""
