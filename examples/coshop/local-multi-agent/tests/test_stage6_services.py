@@ -19,16 +19,25 @@ PAGE = "http://127.0.0.1:8800"
 
 
 def call(port, method, path, body=None, headers=None):
-    c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
     h = {"Host": f"127.0.0.1:{port}"}
     h.update(headers or {})
     data = json.dumps(body).encode() if body is not None else None
     if data is not None:
         h["Content-Type"] = "application/json"
-    c.request(method, path, body=data, headers=h)
-    r = c.getresponse()
-    raw = r.read()
-    return r.status, dict(r.getheaders()), raw
+    for attempt in range(3):
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        try:
+            c.request(method, path, body=data, headers=h)
+            r = c.getresponse()
+            raw = r.read()
+            return r.status, dict(r.getheaders()), raw
+        except (ConnectionAbortedError, ConnectionResetError):
+            # Windows can drop the connection when the server refuses a request and closes without reading its body
+            # (here a 405 on POST). The refusal is the point of the test, so ask again; a third failure is a real one.
+            if attempt == 2:
+                raise
+        finally:
+            c.close()
 
 
 class S6_Preflight(unittest.TestCase):

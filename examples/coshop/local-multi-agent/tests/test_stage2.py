@@ -359,7 +359,8 @@ class Warden_Tests(unittest.TestCase):
     def wait_state(self, unit, state, timeout=15):
         """Wait for a unit state. Hosted runners are slower than a laptop, so CI waits three times as long;
         on failure say what the unit was doing, because its own output is not kept."""
-        timeout *= 3 if os.environ.get("CI") else 1
+        if os.environ.get("CI"):
+            timeout *= 8 if sys.platform == "darwin" else 3   # a fresh macOS runner starts Python units very slowly
         end = time.time() + timeout
         while time.time() < end:
             if self.w.units[unit].state == state:
