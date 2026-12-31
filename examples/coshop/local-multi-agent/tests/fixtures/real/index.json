@@ -1,0 +1,41 @@
+{
+ "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2099-0101&resultsPerPage=20": {
+  "file": "nvd_c1.json"
+ },
+ "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2099-0102&resultsPerPage=20": {
+  "file": "nvd_c2.json"
+ },
+ "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2099-0201&resultsPerPage=20": {
+  "file": "nvd_c3.json"
+ },
+ "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordExactMatch=&keywordSearch=Brightwell+Keystone+2&resultsPerPage=20": {
+  "file": "nvd_brightwell.json"
+ },
+ "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordExactMatch=&keywordSearch=Kestrel+Home+Lumen+Cam&resultsPerPage=20": {
+  "file": "nvd_kestrel.json"
+ },
+ "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordExactMatch=&keywordSearch=Orchard+Hub+Mini&resultsPerPage=20": {
+  "file": "nvd_empty.json"
+ },
+ "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordExactMatch=&keywordSearch=Slate+Bad+Reply&resultsPerPage=20": {
+  "file": "nvd_empty.json"
+ },
+ "https://www.saferproducts.gov/RestWebServices/Recall?Manufacturer=Brightwell&ProductName=Keystone+2&format=json": {
+  "file": "cpsc_brightwell.json"
+ },
+ "https://www.saferproducts.gov/RestWebServices/Recall?Manufacturer=Kestrel+Home&ProductName=Lumen+Cam&format=json": {
+  "file": "cpsc_empty.json"
+ },
+ "https://www.saferproducts.gov/RestWebServices/Recall?Manufacturer=Orchard&ProductName=Hub+Mini&format=json": {
+  "status": 429
+ },
+ "https://www.saferproducts.gov/RestWebServices/Recall?Manufacturer=Slate&ProductName=Bad+Reply&format=json": {
+  "file": "cpsc_bad_shape.json"
+ },
+ "https://www.saferproducts.gov/RestWebServices/Recall?RecallID=990001&format=json": {
+  "file": "cpsc_r1.json"
+ },
+ "https://www.saferproducts.gov/RestWebServices/Recall?RecallID=990002&format=json": {
+  "file": "cpsc_r2.json"
+ }
+}

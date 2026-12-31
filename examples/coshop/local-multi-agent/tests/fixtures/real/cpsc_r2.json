@@ -1,0 +1,39 @@
+[
+ {
+  "RecallID": 990002,
+  "RecallNumber": "27-002",
+  "RecallDate": "2026-10-02T00:00:00",
+  "Title": "Brightwell Recalls Keystone 20 Deadbolts",
+  "URL": "https://www.cpsc.gov/Recalls/2026/990002",
+  "Description": "Invented stand-in recall for testing.",
+  "ConsumerContact": "invented",
+  "Products": [
+   {
+    "Name": "Keystone 20 Deadbolt",
+    "Model": "KS20",
+    "Type": "Smart lock",
+    "NumberOfUnits": "About 1,000"
+   }
+  ],
+  "Manufacturers": [
+   {
+    "Name": "Brightwell",
+    "CompanyID": "0"
+   }
+  ],
+  "Hazards": [
+   {
+    "Name": "Fall",
+    "HazardType": "",
+    "HazardTypeID": ""
+   }
+  ],
+  "Remedies": [
+   {
+    "Name": "Refund"
+   }
+  ],
+  "Retailers": [],
+  "ProductUPCs": []
+ }
+]

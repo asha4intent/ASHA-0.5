@@ -1,0 +1,145 @@
+1
+00:00:00,400 --> 00:00:02,350
+ASHA 0.5 coshop.
+
+2
+00:00:03,300 --> 00:00:06,850
+Everything here was recorded by
+actually running it in a sandbox.
+
+3
+00:00:07,700 --> 00:00:08,850
+Nothing can be bought.
+
+4
+00:00:09,800 --> 00:00:11,150
+The voice is synthetic.
+
+5
+00:00:12,700 --> 00:00:14,950
+Unzip, install, run: coshop up.
+
+6
+00:00:17,700 --> 00:00:19,950
+The terminal prints a
+launch code each run.
+
+7
+00:00:20,900 --> 00:00:22,150
+Keep that window open.
+
+8
+00:00:23,670 --> 00:00:26,820
+Eleven agents and the page,
+each on its own local port.
+
+9
+00:00:27,670 --> 00:00:32,520
+Plain HTTP, signed JSON, not MCP.
+
+10
+00:00:34,100 --> 00:00:35,550
+Choose what matters to you.
+
+11
+00:00:36,400 --> 00:00:40,250
+All 8 ASHA trunks, and 13
+canopy questions, are on.
+
+12
+00:00:41,870 --> 00:00:47,387
+Each agent runs built-in checks by
+default, or an optional AI: Web LLM,
+
+13
+00:00:47,437 --> 00:00:48,720
+Ollama or Claude.
+
+14
+00:00:50,270 --> 00:00:54,120
+Paste the launch code from the terminal
+here, and press Check my basket.
+
+15
+00:00:55,700 --> 00:00:59,350
+Every part is scored: two
+canopy parts, and 8 trunks.
+
+16
+00:01:00,200 --> 00:01:04,750
+0% answered means the documents
+are silent, so ask the maker.
+
+17
+00:01:06,330 --> 00:01:11,080
+Open any part to see its checks: the
+question, what was found, and the score.
+
+18
+00:01:11,930 --> 00:01:13,580
+Nothing hides behind a number.
+
+19
+00:01:15,130 --> 00:01:19,380
+Lose one or two trunks and the
+tree still stands, unlike a chair.
+
+20
+00:01:20,230 --> 00:01:21,580
+The score stays in a range.
+
+21
+00:01:22,530 --> 00:01:25,780
+Standing is not safe, so the
+weakest part stays shown.
+
+22
+00:01:27,330 --> 00:01:32,257
+Behind the results: every hop passes
+the guardian, helpers take the checks,
+
+23
+00:01:32,307 --> 00:01:34,380
+and only the verifier says done.
+
+24
+00:01:37,630 --> 00:01:39,980
+Part B: real products, on your laptop.
+
+25
+00:01:40,930 --> 00:01:43,480
+You confirm every lookup
+before anything is sent.
+
+26
+00:01:44,430 --> 00:01:48,680
+Results rank products by recalls
+or flaws found in public records.
+
+27
+00:01:49,530 --> 00:01:53,480
+It is not an ASHA score, and none
+found is not proof of safety.
+
+28
+00:01:55,100 --> 00:01:57,850
+The fetcher is the only agent
+that reaches the internet.
+
+29
+00:02:04,400 --> 00:02:08,150
+When a source refuses, it says
+could not check, never a guess.
+
+30
+00:02:12,000 --> 00:02:13,550
+Both signed logs verified.
+
+31
+00:02:14,400 --> 00:02:15,250
+Nothing bought.
+
+32
+00:02:16,200 --> 00:02:18,650
+Personal views, not my employer's.
+

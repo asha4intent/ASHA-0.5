@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<title>ASHA co-shopper</title>
+<meta name="claude:search" content="A co-shopper with two modes: How to use coshop, which practises on invented products and stores with every claim checked against a second source, and Shop, which on your own laptop looks up the product you name in public recall and security-flaw records after you preview and confirm what is sent. Results, journal, how it works and settings tabs. Black and white with mint. Nothing is ever bought.">
+<style>
+{{FONTS}}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mint:light-dark(#b8f5d0,#b8f5d0);--soft:light-dark(#f1f1f1,#1a1a1a);--line:light-dark(#d9d9d9,#333);--red:light-dark(#b3261e,#ff8a80);--onmint:#0b0b0b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0 0 .4em}h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,32px)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}.wrap{max-width:1240px;margin:auto}
+button,select,input{font:inherit;font-size:16px}button{min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:6px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid #0a7d4b;outline-offset:2px}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--bg);color:var(--ink);width:100%}
+.fine{font-size:14px;opacity:.8}.rank{margin:.8em 0;padding:.6em .9em;border:1px solid #d9d8d2;border-radius:8px}.rank h4{margin:.1em 0 .4em}.ranklist{margin:.2em 0;padding-left:0;list-style:none}.ranklist li{margin:.25em 0}.tag{display:inline-block;font-size:.8em;padding:0 .5em;border:1px solid currentColor;border-radius:1em;text-decoration:none;white-space:nowrap}.note{font-size:14px;margin:.3em 0}small{font-size:13px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:8px max(5vw,16px)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.top b{font-family:"Space Grotesk",sans-serif;font-size:20px;margin-right:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}.tabs a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:600}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}[data-tab][hidden]{display:none}
+@media(max-width:900px){.top{position:static}}
+</style>
+<div class="top"><div class="wrap"><b>ASHA co-shopper</b>
+  <nav class="tabs" aria-label="sections"><a href="#shop">Shop</a><a href="#learn">How to use coshop</a><a href="#results">Results</a><a href="#journal">Journal</a><a href="#how">How it works</a><a href="#setup">Settings</a></nav>
+</div></div>
+
+<div data-tab="shop" hidden>
+<style>
+.real{background:#0b0b0b;color:#fff}.real h1{color:#fff}.real .lead{max-width:64ch;font-size:17px;margin:0 0 14px}
+.realcard{background:#fff;color:#0b0b0b;border-radius:12px;padding:16px;margin-top:14px}.realcard h2{font-size:22px}
+.realcard input{background:#fff;color:#0b0b0b;border-color:#bbb}.realcard button{border-color:#0b0b0b;background:#0b0b0b;color:#fff}.realcard button.ghost{background:#fff;color:#0b0b0b}
+.srcs{display:grid;gap:10px}.src{border:1px solid #ccc;border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px}
+.src input{width:22px;height:22px;min-height:0;margin-top:3px}.src small{grid-column:2;opacity:.8}
+.rbanner{display:inline-block;border:2px solid #b8f5d0;color:#b8f5d0;border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px;margin:0 8px 8px 0}
+.rbanner.on{background:#b8f5d0;color:#0b0b0b}#rprods td{padding:4px}#rprods th{text-align:left;font-size:14px;padding:4px}
+.howto code{background:#f1f1f1;padding:2px 6px;border-radius:4px}
+@media(max-width:600px){#rprods thead{display:none}#rprods tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:8px 0;border-bottom:1px solid #ddd}
+#rprods td{padding:0;display:grid;gap:2px}#rprods td::before{content:attr(data-l);font-size:13px;opacity:.75}#rprods td:last-child{grid-column:1/-1}}
+</style>
+<header class="band real"><div class="wrap">
+  <h1>Check a real product</h1>
+  <p class="lead">Name the product you're considering. The co-shopper looks it up in public U.S. records — recalls and published security flaws — after you've seen exactly what will be sent. Nothing is ever bought.</p>
+  <div id="rstate"></div>
+  <section class="realcard howto" id="roff" hidden>
+    <h2>Real checks run on your laptop</h2>
+    <p id="roffwhy">Real lookups happen through the co-shopper's own services on your laptop:</p>
+    <ol><li>Unzip the co-shopper. Open Terminal (Mac) or PowerShell (Windows) in its folder. Python 3.11 or newer is needed.</li>
+      <li>Once: <code>python3 -m pip install -r requirements.txt</code> on a Mac, <code>py -m pip install -r requirements.txt</code> on Windows.</li>
+      <li>Start: <code>python3 coshop up --page --real</code> on a Mac, <code>py coshop up --page --real</code> on Windows. Then open <code>http://127.0.0.1:8800</code> in any current browser.</li>
+      <li>Type the launch code it prints, then come back to this tab. Ctrl+C in the same window stops everything and deletes the run's keys.</li></ol>
+    <p class="fine">No keys or sign-ins are used. The co-shopper waits between lookups to stay inside each source's public limit (NVD allows 5 per 30 seconds), so a few products take a little while.</p>
+    <p><button class="ghost" type="button" id="golearn">Try How to use coshop meanwhile</button></p>
+  </section>
+  <section class="realcard" id="ron" hidden>
+    <h2>Products you're considering</h2>
+    <p class="fine">Maker and model as printed on the box or the store page. Letters, digits, spaces and . &amp; ' + / - only.</p>
+    <div class="scroll"><table><thead><tr><th>Maker</th><th>Model</th><th></th></tr></thead><tbody id="rprods"></tbody></table></div>
+    <div class="ctl"><button class="ghost" type="button" id="radd">Add product</button></div>
+    <h2 style="margin-top:18px">Where to look</h2>
+    <div class="srcs" id="rsrcs"></div>
+    <div class="ctl">
+      <label>Launch code (from <code>coshop up</code>)<input id="lcode2" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></label>
+      <button type="button" id="rgo">Preview what will be sent</button>
+    </div>
+    <p id="rstatus" aria-live="polite"></p>
+    <div id="rrank"></div>
+  </section>
+</div></header>
+</div>
+
+<div data-tab="learn">
+<style>
+.hero{background:var(--mint);color:var(--onmint)}.hero .lead{max-width:62ch;font-size:17px;margin:0 0 14px}.tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.badge{display:inline-block;border:2px solid var(--onmint);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}.badge.out{background:var(--onmint);color:var(--mint)}
+.basket{background:#fff;color:#0b0b0b;border:2px solid #0b0b0b;border-radius:12px;padding:16px}.basket h2{font-size:24px}.basket input{background:#fff;color:#0b0b0b;border-color:#bbb}
+.basket table td{padding:4px}.basket th{text-align:left;font-size:14px;padding:4px}.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:14px}
+.ctl label{display:grid;gap:4px;font-size:14px}#status{font-weight:600;margin-top:12px}#prog{margin:8px 0 0;font-size:15px}
+.crit{margin:0 0 16px}.crit>button{width:100%;justify-content:space-between;display:flex;align-items:center;font-size:18px;min-height:52px;background:#0b0b0b;color:#fff;border-color:#0b0b0b}
+.crit>p{margin:6px 0 0;font-weight:600}
+#cpanel{background:#fff;color:#0b0b0b;border:2px solid #0b0b0b;border-radius:10px;padding:14px;margin-top:10px;display:grid;gap:12px}#cpanel[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:40px;padding:0 12px;font-size:15px;background:transparent;color:#0b0b0b;border:1px solid #0b0b0b}
+.chips button[aria-pressed=true]{background:#b8f5d0;color:#0b0b0b;border-color:#0b0b0b}.chips button[aria-pressed=true]::before{content:"✓ "}.chips button[aria-pressed=false]{text-decoration:line-through;opacity:.8}.grp h4{margin:0 0 6px;font-size:17px}
+
+.basket button{border-color:#0b0b0b;background:#0b0b0b;color:#fff}.basket button.ghost{background:#fff;color:#0b0b0b}
+@media(max-width:600px){#basket thead{display:none}#basket tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:10px 0;border-bottom:1px solid #ddd}
+#basket td{padding:0;display:grid;gap:2px}#basket td:first-child{grid-column:1/-1}#basket td::before{content:attr(data-l);font-size:13px;opacity:.75}#basket td:last-child{grid-column:1/-1}}
+</style>
+<header class="band hero" id="top"><div class="wrap">
+  <h1>How to use coshop</h1>
+  <p class="lead">Try the co-shopper on invented products and stores. Say what you want and your budget: every claim a store makes is checked against a second, independent source before you see it, and nothing is ever bought.</p>
+  <section class="crit" id="criteria">
+    <button type="button" id="cshop" aria-expanded="false" aria-controls="cpanel"><span>Set your criteria here</span><span aria-hidden="true">▾</span></button>
+    <p id="csum">Your criteria: everything</p>
+  <div id="cpanel" hidden>
+    <p class="fine">Tap to turn off anything you don't want weighed, for example earth friendliness. Scores are re-averaged over what you keep, and your choice is saved in this browser. The check itself always covers everything; turning a topic off only changes what you see here.</p>
+    <div class="grp"><h4>Topics (ASHA trunks)</h4><div class="chips" id="c-tr"></div></div>
+    <div class="grp"><h4>Big-picture questions (ASHA canopy, CLA3ASIQ)</h4><div class="chips" id="c-sys"></div></div>
+    <div class="grp"><h4>People questions (ASHA canopy, HUMS)</h4><div class="chips" id="c-hum"></div></div>
+    <div class="jctl"><button class="ghost" data-preset="all">Everything</button><button class="ghost" data-preset="trunks">Topics only</button><button class="ghost" data-preset="canopy">Questions only</button><button id="cdone">Done</button></div>
+  </div>
+  </section>
+  <section class="basket" id="basket">
+    <h2>Your basket</h2>
+    <p class="fine">Sample basket, editable. Only your own words are used: anything that can't be used is shown back to you.</p>
+    <div class="scroll"><table><thead><tr><th>What to shop for</th><th>Budget ($)</th><th>Limits (comma separated)</th><th></th></tr></thead><tbody id="items"></tbody></table></div>
+    <div class="ctl">
+      <button class="ghost" id="add">Add item</button><button class="ghost" id="reset">Sample basket</button>
+      <span id="dashonly" hidden><label>Launch code (from <code>coshop up</code>)<input id="lcode" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></label></span>
+      <button id="go">Check my basket</button><button class="ghost" id="kill" disabled>Stop</button>
+    </div>
+    <p id="prog" aria-live="polite"></p>
+    <p id="status" aria-live="polite"></p>
+  </section>
+  <div class="tags"><span class="badge">Practice data: invented products, makers and stores</span><span class="badge">Nothing is bought</span></div>
+</div></header>
+</div>
+
+<style>
+.reader{background:var(--soft)}.ask{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.ask header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}.out{font-weight:700;font-family:"Space Grotesk",sans-serif}
+.out.shortlisted{background:var(--mint);color:var(--onmint);padding:2px 10px;border-radius:999px}.pick{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.facts td,.facts th{border-bottom:1px solid var(--line);padding:6px;text-align:left;font-size:14px;vertical-align:top}
+.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:600;border:1px solid var(--ink)}
+.chip.checked{background:var(--mint);color:var(--onmint);border-color:var(--mint)}.chip.wrong{background:var(--red);color:#fff;border-color:var(--red)}
+.chip.could_not_check{border-style:dashed}.truth{font-size:13px}.red{border:2px solid var(--red);border-radius:8px;padding:8px 12px;margin:8px 0;color:var(--red)}
+.asha summary,.ask details summary{cursor:pointer;font-weight:600;margin:8px 0}.bar{display:grid;grid-template-columns:10em minmax(0,1fr) 13em;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.bar i{display:block;height:12px;background:var(--ink);border-radius:3px}.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.empty{opacity:.8}
+@media(max-width:600px){.bar{grid-template-columns:1fr}}
+</style>
+<div data-tab="results" hidden>
+<style>
+.counts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}.counts button{font-weight:600}
+.bar.off{opacity:.45}.grp{margin:16px 0 4px;font-size:13px}.chk{margin:0 0 8px 10em}.chk summary{font-weight:400;font-size:12px;margin:2px 0}.banyan{font-size:13px;border-left:3px solid var(--ink);padding-left:10px;margin:12px 0}@media(max-width:600px){.chk{margin-left:0}}
+</style>
+<section class="band reader" id="reader"><div class="wrap">
+  <h2>What was checked, from where</h2>
+  <div class="counts"><button class="ghost" id="cbtn">Your criteria: everything · change</button><span class="fine" id="cnote"></span></div>
+  <p class="fine" id="viewing"></p>
+  <div id="asks"></div>
+</div></section>
+</div>
+
+<style>
+.journal li{margin:6px 0;font-size:14px;list-style:none}.journal ul{padding:0}.jctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#jtext{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--bg);color:var(--ink)}
+.ev td,.ev th{border-bottom:1px solid var(--line);padding:4px 6px;font-size:13px;text-align:left}
+</style>
+<div data-tab="journal" hidden>
+<section class="band journal" id="journal"><div class="wrap">
+  <h2>Run journal: each run's input beside its output</h2>
+  <p class="fine">Kept in this browser only, newest first, up to 20 runs: the basket, engines, fault switch and seed you chose, the data version, and every ask that came back. Export to keep or move it; an import is read as data and its signatures are checked again.</p>
+  <ul id="jlist"></ul>
+  <div class="jctl"><button class="ghost" id="jcopy">Copy as JSON</button><button class="ghost" id="jdown">Download</button>
+    <label class="ghost">Import file <input id="jfile" type="file" accept="application/json,.json" style="width:auto"></label>
+    <button class="ghost" id="jpaste">Import pasted JSON</button><button class="ghost" id="jclear">Clear</button></div>
+  <p class="fine" id="jmsg" aria-live="polite"></p>
+  <textarea id="jtext" aria-label="journal JSON to import, or copied for export"></textarea>
+</div></section>
+</div>
+
+<div data-tab="how" hidden>
+<style>
+#board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:center}
+#board .col{display:grid;gap:10px}#board .row{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.agent{background:#fff;color:#0b0b0b;border:2px solid #0b0b0b;border-radius:10px;padding:10px 12px;display:grid;gap:4px}.agent small{opacity:.75}
+.core .agent{background:transparent}.eng{font-size:13px;display:grid;gap:2px}.eng select{min-height:36px;font-size:15px;background:#fff;color:#0b0b0b;border-color:#0b0b0b}
+.ran{font-size:13px;font-weight:600}.ran.fell{color:#8a1c14}.pulse{animation:p .6s}@keyframes p{0%{box-shadow:0 0 0 0 #0b0b0b}100%{box-shadow:0 0 0 8px transparent}}
+#wire{list-style:none;padding:0;margin:14px 0 0;font-size:14px;display:grid;gap:2px}#wire li:first-child{font-weight:600}#now{font-weight:600;margin-top:10px}
+@media(max-width:760px){#board{grid-template-columns:1fr}#board .row{grid-template-columns:1fr}}
+.how{background:var(--mint);color:var(--onmint)}.how .lead{max-width:66ch}.how ol{max-width:70ch;padding-left:1.2em}.how li{margin:4px 0}
+.how .tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}.how .badge{display:inline-block;border:2px solid var(--onmint);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}.how .badge.out{background:var(--onmint);color:var(--mint)}
+.ev td,.ev th{border-bottom:1px solid var(--line);padding:4px 6px;font-size:13px;text-align:left}
+</style>
+<section class="band how" id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <ol>
+    <li>The <b>planner</b> turns each basket item into small checks, using only your words.</li>
+    <li>Four <b>helpers</b> look things up; whichever is least busy takes the next check.</li>
+    <li>The <b>verifier</b> re-reads every claim and confirms it from a second source with a different origin. Copies of one feed count as one source. It is the only agent that can say "done".</li>
+    <li>The <b>guardian</b> approves every message between agents, the <b>warden</b> can stop everything, and the <b>log</b> keeps signed, hash-only evidence.</li>
+    <li>For real checks (on your laptop only), the <b>fetcher</b> is the one unit that can reach the internet: only the hosts on its list, only lookups you previewed and confirmed, one request each. A refusal ends as "could not check".</li>
+  </ol>
+  <div class="tags"><span class="badge" id="mode">Mode: …</span><span class="badge" id="net">Network: off</span><span class="badge" id="gpu">WebGPU: …</span></div>
+  <p class="fine" id="setsum"></p>
+  <div id="board" aria-label="agents and the engine each one runs on"></div>
+  <p id="now">Running now: nothing yet.</p>
+  <ul id="wire" aria-live="polite"></ul>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>Evidence</h2>
+  <p id="evsum" class="fine"></p>
+  <div class="scroll"><table class="ev"><thead><tr><th>Agent</th><th>Event</th><th>With</th><th>Decision</th><th>Engine</th><th>Code</th></tr></thead><tbody id="evrows"></tbody></table></div>
+  <p class="fine">Events hold codes, ids, numbers and hashes only: never a product name, a price or your words.</p>
+</div></section>
+</div>
+
+<div data-tab="setup" hidden>
+<style>
+.setup .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.setup .card{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px;align-content:start}.setup .card h3{font-size:20px;margin:0}
+.setup label{display:grid;gap:4px;font-size:14px}.setup input[type=range]{min-height:44px}
+#engrows{display:grid;gap:8px}#engrows label{grid-template-columns:7em minmax(0,1fr);align-items:center}
+</style>
+<section class="band setup" id="setup"><div class="wrap">
+  <h2>Settings</h2>
+  <p class="fine">Saved in this browser and used by the next run. Each run's settings are also kept in the journal beside its results.</p>
+  <div class="grid">
+    <div class="card"><h3>Engine per agent</h3><p class="fine">The label under each agent on the Shop tab says which engine actually ran, and why if it was another.</p><div id="engrows"></div>
+      <p class="fine">The guardian, warden and log always run as code: they are the security core.</p></div>
+    <div class="card"><h3>Test the checks</h3>
+      <label>Fault switch: helpers lie <span id="faultv">0%</span><input id="fault" type="range" min="0" max="0.9" step="0.1"></label>
+      <label>Seed (the same seed gives the same lies)<input id="seed" type="number"></label>
+      <label style="grid-template-columns:auto 1fr;align-items:center"><input id="scores" type="checkbox" style="width:auto;min-height:0"> Score shortlisted products on ASHA</label></div>
+    <div class="card"><h3>AI in your browser</h3>
+      <label>Model it downloads (once, and only after you confirm)<select id="model"><option>Llama-3.2-1B-Instruct-q4f16_1-MLC</option><option>Qwen2.5-1.5B-Instruct-q4f16_1-MLC</option><option>Phi-3.5-mini-instruct-q4f16_1-MLC</option><option>SmolLM2-360M-Instruct-q4f16_1-MLC</option></select></label>
+      <p class="fine">Inside Claude the download is blocked; open the page from <code>coshop up --page</code> on your computer to use it.</p></div>
+    <div class="card"><h3>Reset</h3><button class="ghost" id="setreset">Back to defaults</button><p class="fine">Built-in checks everywhere, no lies, seed 7, scoring on, and everything matters.</p></div>
+  </div>
+</div></section>
+</div>
+
+<style>
+footer{border-top:2px solid var(--ink)}footer p{font-size:14px;margin:.3em 0}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:9}#dlg[hidden]{display:none}
+#dlg div{background:var(--bg);color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:20px;max-width:520px;width:100%;display:grid;gap:10px}
+</style>
+<footer class="band"><div class="wrap">
+  <p><b>ASHA 0.5.i.coshop.0.2</b> · <span id="build">{{BUILD}}</span> · ASHA 0.5 (build 2026-12-04) · per-agent declarations: declare mode, first pass · <b>Not attested</b>.</p>
+  <p>How to use coshop uses invented products, makers and stores. Shop, on your own laptop only, reads public U.S. recall (CPSC) and security-flaw (NIST NVD) records for products you name, after you see and confirm every lookup. No store site is read, nothing signs in, and nothing is bought. A practice score shows how much ASHA's first pass can answer from the test documents; it is not a safety rating, and a real record is not proof a product is safe.</p>
+  <p>Fonts embedded in this page: Inter and Space Grotesk (SIL Open Font License 1.1, via Fontsource). The page itself loads nothing from other sites unless you choose the in-browser model; real lookups go through the co-shopper's own services on your laptop.</p>
+  <p>© 2026 Srinivasa M. Kasturi — CC BY 4.0 — linkedin.com/in/skasturi · Excavated with AI · Personal views from a private learning lab, not my employer's; shared as an invitation to learn from your ideas.</p>
+</div></footer>
+<div id="dlg" hidden role="dialog" aria-modal="true"><div><h3></h3><p></p><ul id="dlglist" class="fine"></ul><p>Type <code></code> to go ahead.</p>
+  <input id="dlgin" autocomplete="off" aria-label="type the phrase"><div class="jctl"><button id="dlgok">Go ahead</button><button class="ghost" id="dlgno">Cancel</button></div></div></div>
+
+<script type="application/json" id="coshop-data">{{DATA}}</script>
+<script>{{CORE}}</script>
+<script>{{RUNTIME}}</script>
+<script>{{APP}}</script>
+</body>
+</html>

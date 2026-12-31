@@ -1,0 +1,15 @@
+ASHA co-shopper (ASHA 0.5.i.coshop)
+Copyright 2026 Srinivasa M. Kasturi
+
+Code (the launcher, every unit folder, common/, page/ scripts, tools/, tests/, .github/): Apache License 2.0, see LICENSE.
+Text (README, release notes, controls, ASHA declarations, invented test data and all other documents):
+Creative Commons Attribution 4.0 International (CC BY 4.0), see LICENSE-docs.md.
+
+ASHA, CLA3ASIQ and HUMS are names used by Srinivasa M. Kasturi. Neither licence grants trademark rights.
+
+Third-party: cryptography (Apache-2.0 or BSD), certifi (MPL-2.0), installed by pip and not included here.
+Fonts bundled into page/coshop.html are under their own licences (SIL Open Font License); see page/fonts/.
+
+Video (video/): text-and-media, CC BY 4.0 (LICENSE-docs.md). Narration is a synthetic voice made with Piper TTS, using a model trained on LibriTTS (CC BY 4.0; Zen et al., "LibriTTS: A Corpus Derived from LibriSpeech for Text-to-Speech", 2019). The products shown are invented.
+
+Excavated with AI.

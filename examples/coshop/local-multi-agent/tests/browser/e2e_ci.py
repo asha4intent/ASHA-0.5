@@ -1,0 +1,60 @@
+# ASHA 0.5.i.coshop.0.2 · tests/browser/e2e_ci.py — start the real services, run a real check in a browser, stop them
+# © 2026 Srinivasa M. Kasturi — Apache-2.0 — linkedin.com/in/skasturi · Excavated with AI
+# Run (any OS): python tests/browser/e2e_ci.py      Stand-in replies only: nothing leaves the computer.
+"""Proves on each operating system that `coshop up --page --real --standin` starts, a real check runs end to end
+in a browser (preview, typed confirm, results, journal), `coshop down` stops every unit, the run's private keys are
+deleted and the evidence verifies."""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+up = subprocess.Popen([sys.executable, "coshop", "up", "--page", "--real", "--standin", os.path.join("tests", "fixtures", "real")],
+                      cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+code, run_dir, lines = None, None, []
+t0 = time.time()
+while time.time() - t0 < 60 and not (code and run_dir and any("Dashboard:" in l for l in lines)):
+    line = up.stdout.readline()
+    if not line:
+        break
+    lines.append(line.rstrip())
+    m = re.search(r"\b([A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b", line)
+    code = code or (m.group(1) if m else None)
+    m = re.search(r"(\S*run-\d{8}-\d{6}-[0-9a-f]{6})", line)
+    run_dir = run_dir or (m.group(1) if m else None)
+if not (code and run_dir):
+    print("\n".join(lines)); sys.exit("coshop up did not start")
+if not os.path.isabs(run_dir):
+    run_dir = os.path.join(ROOT, run_dir)
+time.sleep(8)   # the warden starts and admits each unit
+shot = os.path.join(ROOT, "e2e.png")
+r = subprocess.run([sys.executable, os.path.join("tests", "browser", "real_check.py"), code, shot], cwd=ROOT,
+                   capture_output=True, text=True, encoding="utf-8", timeout=240)
+try:
+    out = json.loads(r.stdout)
+except ValueError:
+    print(r.stdout[-3000:], r.stderr[-3000:]); out = {}
+subprocess.run([sys.executable, "coshop", "down", run_dir], cwd=ROOT, timeout=60)
+try:
+    up.wait(timeout=60)
+except subprocess.TimeoutExpired:
+    up.kill()
+v = subprocess.run([sys.executable, "coshop", "verify-log", run_dir], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+checks = {
+    "no page errors": out.get("pageerrors") == [],
+    "landed on Shop": out.get("lands_on_shop") is True,
+    "preview lists 6 lookups": len(out.get("preview_rows") or []) == 6,
+    "three products checked": str(out.get("status", "")).startswith("Done: 3 products checked"),
+    "Shop ranks checked first, could-not-check last": (lambda r: len(r) == 3 and r[0].startswith("1.") and "Partly" not in r[0] and "Partly" in r[2])(out.get("shop_rank") or []),
+    "journal saved the run": "real (laptop)" in str(out.get("journal_first")),
+    "cancel sends nothing": out.get("cancel_status") == "Cancelled. Nothing was sent.",
+    "keys deleted": not os.path.exists(os.path.join(run_dir, "keys")),
+    "launcher exited": up.poll() is not None,
+    "evidence verifies": v.stdout.strip().splitlines()[-1].startswith("OK") if v.stdout.strip() else False,
+}
+for k, ok in checks.items():
+    print(("PASS " if ok else "FAIL ") + k)
+sys.exit(0 if all(checks.values()) else 1)
