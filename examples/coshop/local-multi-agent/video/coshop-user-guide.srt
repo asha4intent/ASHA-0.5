@@ -103,43 +103,43 @@ the guardian, helpers take the checks,
 and only the verifier says done.
 
 24
-00:01:37,630 --> 00:01:39,980
+00:01:37,970 --> 00:01:40,320
 Part B: real products, on your laptop.
 
 25
-00:01:40,930 --> 00:01:43,480
+00:01:41,270 --> 00:01:43,820
 You confirm every lookup
 before anything is sent.
 
 26
-00:01:44,430 --> 00:01:48,680
+00:01:44,770 --> 00:01:49,020
 Results rank products by recalls
 or flaws found in public records.
 
 27
-00:01:49,530 --> 00:01:53,480
+00:01:49,870 --> 00:01:53,820
 It is not an ASHA score, and none
 found is not proof of safety.
 
 28
-00:01:55,100 --> 00:01:57,850
+00:01:55,430 --> 00:01:58,180
 The fetcher is the only agent
 that reaches the internet.
 
 29
-00:02:04,400 --> 00:02:08,150
+00:02:04,730 --> 00:02:08,480
 When a source refuses, it says
 could not check, never a guess.
 
 30
-00:02:12,000 --> 00:02:13,550
+00:02:12,330 --> 00:02:13,880
 Both signed logs verified.
 
 31
-00:02:14,400 --> 00:02:15,250
+00:02:14,730 --> 00:02:15,580
 Nothing bought.
 
 32
-00:02:16,200 --> 00:02:18,650
+00:02:16,530 --> 00:02:18,980
 Personal views, not my employer's.
 
