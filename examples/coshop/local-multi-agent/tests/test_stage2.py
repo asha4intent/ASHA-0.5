@@ -7,7 +7,9 @@ import importlib.util
 import json
 import os
 import shutil
+import subprocess
 import signal
+import sys
 import tempfile
 import threading
 import time
@@ -366,6 +368,33 @@ class Warden_Tests(unittest.TestCase):
         u = self.w.units[unit]
         self.fail(f"{unit}: wanted {state!r}, still {u.state!r} after {timeout}s; reason={u.reason!r}; "
                   f"process exit code={u.proc.poll() if u.proc else None}")
+
+    def test_WRD_a_unit_starts_alone_and_answers_health(self):
+        """The same start command the warden uses, with the unit's own output kept, so a slow or stuck start can be explained."""
+        import urllib.request
+        from common.platform_env import child_env
+        topo = json.load(open(os.path.join(self.run_dir, "topology.json"), encoding="utf-8"))
+        port = topo["units"]["log"]["port"]
+        err_path = os.path.join(self.tmp, "log.err")
+        t0 = time.time()
+        with open(err_path, "wb") as err:
+            proc = subprocess.Popen([sys.executable, "-s", "-m", "common.unit", "log", self.run_dir], cwd=ROOT,
+                                    env=child_env(ROOT, "log"), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=err)
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            ok = False
+            while time.time() - t0 < 60 and proc.poll() is None and not ok:
+                try:
+                    with opener.open(f"http://127.0.0.1:{port}/health", timeout=2) as r:
+                        ok = r.status == 200
+                except Exception:
+                    time.sleep(0.25)
+            took = time.time() - t0
+            code = proc.poll()
+            proc.kill()
+            proc.wait()
+        with open(err_path, encoding="utf-8", errors="replace") as f:
+            said = f.read()[-1500:]
+        self.assertTrue(ok, f"log did not answer /health: after {took:.1f}s, exit code={code}, port={port}, its stderr: {said!r}")
 
     def test_WRD_starts_all_units_and_they_report_up(self):
         self.boot()
