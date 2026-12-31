@@ -15,10 +15,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 up = subprocess.Popen([sys.executable, "coshop", "up", "--page", "--real", "--standin", os.path.join("tests", "fixtures", "real")],
                       cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
 code, run_dir, lines = None, None, []
+import queue
+import threading
+q = queue.Queue()
+threading.Thread(target=lambda: [q.put(l) for l in up.stdout] or q.put(None), daemon=True).start()   # readline() alone cannot time out
 t0 = time.time()
-while time.time() - t0 < 60 and not (code and run_dir and any("Dashboard:" in l for l in lines)):
-    line = up.stdout.readline()
-    if not line:
+while time.time() - t0 < 90 and not (code and run_dir and any("Dashboard:" in l for l in lines)):
+    try:
+        line = q.get(timeout=2)
+    except queue.Empty:
+        continue
+    if line is None:
         break
     lines.append(line.rstrip())
     m = re.search(r"\b([A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b", line)
@@ -26,7 +33,9 @@ while time.time() - t0 < 60 and not (code and run_dir and any("Dashboard:" in l 
     m = re.search(r"(\S*run-\d{8}-\d{6}-[0-9a-f]{6})", line)
     run_dir = run_dir or (m.group(1) if m else None)
 if not (code and run_dir):
-    print("\n".join(lines)); sys.exit("coshop up did not start")
+    print("coshop up did not start; output so far:\n" + "\n".join(lines), flush=True)
+    up.kill()
+    sys.exit("coshop up did not start")
 if not os.path.isabs(run_dir):
     run_dir = os.path.join(ROOT, run_dir)
 time.sleep(8)   # the warden starts and admits each unit
@@ -42,7 +51,7 @@ try:
     up.wait(timeout=60)
 except subprocess.TimeoutExpired:
     up.kill()
-v = subprocess.run([sys.executable, "coshop", "verify-log", run_dir], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+v = subprocess.run([sys.executable, "coshop", "verify-log", run_dir], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=60)
 checks = {
     "no page errors": out.get("pageerrors") == [],
     "landed on Shop": out.get("lands_on_shop") is True,
