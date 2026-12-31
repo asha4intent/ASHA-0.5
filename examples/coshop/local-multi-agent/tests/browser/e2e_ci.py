@@ -13,7 +13,8 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 up = subprocess.Popen([sys.executable, "coshop", "up", "--page", "--real", "--standin", os.path.join("tests", "fixtures", "real")],
-                      cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+                      cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                      env={**os.environ, "PYTHONUNBUFFERED": "1"})   # a piped python buffers print(); the launch code would never arrive
 code, run_dir, lines = None, None, []
 import queue
 import threading

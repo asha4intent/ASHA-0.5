@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 up = subprocess.Popen([sys.executable, "coshop", "up", "--page", "--real", "--standin", os.path.join("tests", "fixtures", "real")],
-                      cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+                      cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", env={**os.environ, "PYTHONUNBUFFERED": "1"})
 code = run_dir = None; lines = []; t0 = time.time()
 while time.time() - t0 < 60 and not (code and run_dir and any("Dashboard:" in l for l in lines)):
     line = up.stdout.readline()
