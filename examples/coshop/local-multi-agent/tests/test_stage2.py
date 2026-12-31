@@ -355,12 +355,17 @@ class Warden_Tests(unittest.TestCase):
         self.w.start_all()
 
     def wait_state(self, unit, state, timeout=15):
+        """Wait for a unit state. Hosted runners are slower than a laptop, so CI waits three times as long;
+        on failure say what the unit was doing, because its own output is not kept."""
+        timeout *= 3 if os.environ.get("CI") else 1
         end = time.time() + timeout
         while time.time() < end:
             if self.w.units[unit].state == state:
                 return True
             time.sleep(0.2)
-        return False
+        u = self.w.units[unit]
+        self.fail(f"{unit}: wanted {state!r}, still {u.state!r} after {timeout}s; reason={u.reason!r}; "
+                  f"process exit code={u.proc.poll() if u.proc else None}")
 
     def test_WRD_starts_all_units_and_they_report_up(self):
         self.boot()
