@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+KsUc6yiU4OTuzGNiNw21qL8mL0pO1EZQ0xA3aR3fec=' 'sha256-V3YSvxd2ilsUO3PBJzNf/Pc6hDbpgRowEfyQDt2HqbY=' 'sha256-lG43BAMROkooH/bFdW7cGSDf7mvQ7ZezFXZ7G61Jcn0=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'self' http://127.0.0.1:* https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+KsUc6yiU4OTuzGNiNw21qL8mL0pO1EZQ0xA3aR3fec=' 'sha256-V3YSvxd2ilsUO3PBJzNf/Pc6hDbpgRowEfyQDt2HqbY=' 'sha256-Vg+/zKA7IZOvlpx+9Oe7BTCOPCLF6++5vZ2lqNM99tk=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'self' http://127.0.0.1:* https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>ASHA co-shopper</title>
 <meta name="claude:search" content="A co-shopper with two modes: How to use coshop, which practises on invented products and stores with every claim checked against a second source, and Shop, which on your own laptop looks up the product you name in public recall and security-flaw records after you preview and confirm what is sent. Results, journal, how it works and settings tabs. Black and white with mint. Nothing is ever bought.">
 <style>
@@ -32,10 +32,12 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:6px;padd
 .top .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.top b{font-family:"Space Grotesk",sans-serif;font-size:20px;margin-right:auto}
 .tabs{display:flex;flex-wrap:wrap;gap:4px}.tabs a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:600}
 .tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}[data-tab][hidden]{display:none}
+.ksw{display:flex;gap:8px;align-items:center}.ksw input{width:150px}button.killsw{background:#b00020;border-color:#b00020;color:#fff;font-weight:700}button.killsw:disabled{opacity:.4}
 @media(max-width:900px){.top{position:static}}
 </style>
 <div class="top"><div class="wrap"><b>ASHA co-shopper</b>
   <nav class="tabs" aria-label="sections"><a href="#shop">Shop</a><a href="#learn">How to use coshop</a><a href="#results">Results</a><a href="#journal">Journal</a><a href="#how">How it works</a><a href="#setup">Settings</a></nav>
+  <span class="ksw"><input id="kcode" autocomplete="off" placeholder="Launch code" aria-label="Launch code for the kill switch" hidden><button type="button" id="kill" class="killsw" disabled>Kill switch</button></span>
 </div></div>
 
 <div data-tab="shop" hidden>
@@ -73,7 +75,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:6px;padd
     <h2 style="margin-top:18px">Where to look</h2>
     <div class="srcs" id="rsrcs"></div>
     <div class="ctl">
-      <label>Launch code (from <code>coshop up</code>)<input id="lcode2" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></label>
+      <label>Launch code (printed in Terminal when you started coshop)<input id="lcode2" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></label>
       <button type="button" id="rgo">Preview what will be sent</button>
     </div>
     <p id="rstatus" aria-live="polite"></p>
@@ -119,8 +121,8 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:6px;padd
     <div class="scroll"><table><thead><tr><th>What to shop for</th><th>Budget ($)</th><th>Limits (comma separated)</th><th></th></tr></thead><tbody id="items"></tbody></table></div>
     <div class="ctl">
       <button class="ghost" id="add">Add item</button><button class="ghost" id="reset">Sample basket</button>
-      <span id="dashonly" hidden><label>Launch code (from <code>coshop up</code>)<input id="lcode" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></label></span>
-      <button id="go">Check my basket</button><button class="ghost" id="kill" disabled>Stop</button>
+      <span id="dashonly" hidden><label>Launch code (printed in Terminal when you started coshop)<input id="lcode" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></label></span>
+      <button id="go">Check my basket</button>
     </div>
     <p id="prog" aria-live="polite"></p>
     <p id="status" aria-live="polite"></p>
@@ -239,7 +241,7 @@ footer{border-top:2px solid var(--ink)}footer p{font-size:14px;margin:.3em 0}
 #dlg div{background:var(--bg);color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:20px;max-width:520px;width:100%;display:grid;gap:10px}
 </style>
 <footer class="band"><div class="wrap">
-  <p><b>ASHA 0.5.i.coshop.0.2</b> · <span id="build">Build 412b781f · 2026-12-23 13:47 EST</span> · ASHA 0.5 (build 2026-12-04) · per-agent declarations: declare mode, first pass · <b>Not attested</b>.</p>
+  <p><b>ASHA 0.5.i.coshop.0.2</b> · <span id="build">Build 12242c5f · 2026-12-31 01:03 EST</span> · ASHA 0.5 (build 2026-12-04) · per-agent declarations: declare mode, first pass · <b>Not attested</b>.</p>
   <p>How to use coshop uses invented products, makers and stores. Shop, on your own laptop only, reads public U.S. recall (CPSC) and security-flaw (NIST NVD) records for products you name, after you see and confirm every lookup. No store site is read, nothing signs in, and nothing is bought. A practice score shows how much ASHA's first pass can answer from the test documents; it is not a safety rating, and a real record is not proof a product is safe.</p>
   <p>Fonts embedded in this page: Inter and Space Grotesk (SIL Open Font License 1.1, via Fontsource). The page itself loads nothing from other sites unless you choose the in-browser model; real lookups go through the co-shopper's own services on your laptop.</p>
   <p>© 2026 Srinivasa M. Kasturi — CC BY 4.0 — linkedin.com/in/skasturi · Excavated with AI · Personal views from a private learning lab, not my employer's; shared as an invitation to learn from your ideas.</p>
@@ -1508,7 +1510,7 @@ footer{border-top:2px solid var(--ink)}footer p{font-size:14px;margin:.3em 0}
 
   // ---------------------------------------------------------------- start a run
   async function start() {
-    if (S.running) return;
+    if (S.running || (S.dash && S.dash.ended)) return;
     readBasket();
     const engines = Object.fromEntries(AGENTS.map(a => [a, $("eng-" + a).value]));
     S.asks = []; S.events = []; S.wires = []; S.answers = {}; S.journalView = null; paintAsks();
@@ -1518,7 +1520,14 @@ footer{border-top:2px solid var(--ink)}footer p{font-size:14px;margin:.3em 0}
       if (S.mode === "dashboard") await dashRun(engines);
       else await browserRun(engines);
     } catch (e) { $("status").textContent = "Stopped: " + (e && e.message || e); }
-    S.running = false; $("prog").textContent = ""; $("go").disabled = false; $("kill").disabled = true;
+    S.running = false; $("prog").textContent = ""; killState();
+  }
+  // The kill switch is a standing control in the top bar. On the laptop version it works at any moment (it ends the whole run);
+  // in the in-browser version it only has something to interrupt while a check is running.
+  function killState() {
+    const ended = !!(S.dash && S.dash.ended);
+    $("go").disabled = ended;
+    $("kill").disabled = S.mode === "dashboard" ? ended : !S.running;
   }
   async function browserRun(engines) {
     if (!(await R.cryptoReady())) { $("status").textContent = "This browser cannot sign with Ed25519 (WebCrypto). The run does not start without signatures: use a current Chrome, Edge, Safari or Firefox."; return; }
@@ -1743,16 +1752,21 @@ footer{border-top:2px solid var(--ink)}footer p{font-size:14px;margin:.3em 0}
     S.dash.basket = b.basket_id; paintEngines(b.engines);
     let after = 0; const t0 = Date.now();
     for (;;) {
-      const [, tail] = await dpost("log", "/tail", {session: S.dash.session, after});
+      if (S.dash.killing) break;
+      let tail, a;
+      try { [, tail] = await dpost("log", "/tail", {session: S.dash.session, after}); }
+      catch (e) { if (S.dash.killing || S.dash.killed) break; throw e; }
       for (const ev of (tail.events || [])) { S.events.push(ev); after = Math.max(after, ev.line || after);
         if (ev.peer) wire({from: ev.agent, to: ev.peer, label: (ev.event_type + (ev.route ? " " + ev.route : "")).replace(/_/g, " ")}); }
       paintEvidence();
-      const [, a] = await dpost("verifier", "/asks", {session: S.dash.session});
+      try { [, a] = await dpost("verifier", "/asks", {session: S.dash.session}); }
+      catch (e) { if (S.dash.killing || S.dash.killed) break; throw e; }
       const mine = (a.asks || []).filter(x => x.basket_id === b.basket_id);
       if (mine.length === prefs.items.length || S.dash.killed) { S.asks = mine; break; }
       if (Date.now() - t0 > 180000) { $("status").textContent = "Still waiting after 3 minutes; showing what is done."; S.asks = mine; break; }
       await new Promise(r => setTimeout(r, 600));
     }
+    if (S.dash.killing || S.dash.killed) return;   // the kill switch owns the message from here: nothing is shown as done
     paintEngines(S.asks[0] ? S.asks[0].engines : {}); paintAsks(); show("results");
     S.evidence = {chain_ok: null, events: S.events.length, log_head: null, sigs: []};
     paintEvidence();
@@ -1761,9 +1775,26 @@ footer{border-top:2px solid var(--ink)}footer p{font-size:14px;margin:.3em 0}
                 output: {asks: S.asks, engines_ran: S.engines, killed: !!S.dash.killed}, evidence: S.evidence, keys: {}});
   }
   async function dashKill() {
-    const [st, r] = await dpost("warden", "/kill", {launch_code: S.dash.code || ($("lcode").value || "").trim(), unit: "all"});
-    S.dash.killed = st === 200;
-    $("status").textContent = st === 200 ? `Every unit stopped (slowest ${Math.max(...Object.values(r.killed))} ms). Keys revoked.` : "Kill refused: " + (r.error || st);
+    const known = (S.dash.code || $("lcode").value || $("lcode2").value || $("kcode").value || "").trim();
+    if (!known) {
+      $("kcode").hidden = false; $("kcode").focus();
+      $("status").textContent = "Type the launch code in the top bar, then press the kill switch again.";
+      return;
+    }
+    S.dash.killing = true;
+    let st, r;
+    try { [st, r] = await dpost("warden", "/kill", {launch_code: known, unit: "all"}); }
+    catch (e) { st = 0; r = {error: "nothing_answered"}; }
+    if (st === 200) {
+      S.dash.killed = true; S.dash.ended = true; S.running = false; killState();
+      $("status").textContent = `Kill switch: every unit stopped (slowest ${Math.max(...Object.values(r.killed))} ms). Keys revoked. Nothing was bought. This run has ended: to use coshop again, start a new one with coshop up --page.`;
+    } else {
+      S.dash.killing = false;
+      if (st === 0) { S.dash.ended = true; killState(); }
+      $("status").textContent = st === 0 ? "Nothing answered: the run has probably ended already. Start a new one with coshop up --page."
+        : "Kill switch refused: " + (r.error || st).toString().replace(/_/g, " ") + (st === 403 ? ". Check the launch code and try again." : "");
+      if (st === 403) { $("kcode").hidden = false; }
+    }
   }
   async function dashAnswer(n, ans) { await dpost("verifier", "/answer", {session: S.dash.session, basket_id: S.asks[n].basket_id, item_id: S.asks[n].item_id, answer: ans}); }
   async function dashBuy(n) {
@@ -1988,6 +2019,7 @@ footer{border-top:2px solid var(--ink)}footer p{font-size:14px;margin:.3em 0}
     if (await detectDashboard()) S.mode = "dashboard";
     $("mode").textContent = S.mode === "dashboard" ? "Mode: dashboard for the local services (127.0.0.1)" : "Mode: in-browser — every agent runs in this page";
     $("dashonly").hidden = S.mode !== "dashboard";
+    killState();
     paintBoard(); paintBasket(); paintCounts(); paintAsks(); paintJournal(); paintEvidence(); paintSetSum();
     paintReal();
     // A remembered #shop (browsers reopen the last address) is only useful where real checks can run:

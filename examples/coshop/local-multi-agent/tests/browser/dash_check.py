@@ -38,7 +38,8 @@ with sync_playwright() as p:
     pg.screenshot(path="/home/claude/shots/dash.png")
     pg.evaluate("1") if False else None
     pg.click('.tabs a[href="#learn"]'); pg.wait_for_timeout(200)
-    pg.locator("#kill").evaluate("e => e.disabled = false"); pg.click("#kill"); pg.wait_for_timeout(4000)
-    out["kill"] = pg.text_content("#status")
+    out["kill_label"] = pg.text_content("#kill").strip(); out["kill_enabled_idle"] = pg.locator("#kill").is_enabled()   # a standing control: active with nothing running
+    pg.click("#kill"); pg.wait_for_timeout(4000)
+    out["kill"] = pg.text_content("#status"); out["kill_after"] = pg.locator("#kill").is_enabled()
     b.close()
 print(json.dumps(out, indent=1))

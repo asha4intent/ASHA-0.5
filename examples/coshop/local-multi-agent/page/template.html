@@ -29,10 +29,12 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:6px;padd
 .top .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.top b{font-family:"Space Grotesk",sans-serif;font-size:20px;margin-right:auto}
 .tabs{display:flex;flex-wrap:wrap;gap:4px}.tabs a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:600}
 .tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}[data-tab][hidden]{display:none}
+.ksw{display:flex;gap:8px;align-items:center}.ksw input{width:150px}button.killsw{background:#b00020;border-color:#b00020;color:#fff;font-weight:700}button.killsw:disabled{opacity:.4}
 @media(max-width:900px){.top{position:static}}
 </style>
 <div class="top"><div class="wrap"><b>ASHA co-shopper</b>
   <nav class="tabs" aria-label="sections"><a href="#shop">Shop</a><a href="#learn">How to use coshop</a><a href="#results">Results</a><a href="#journal">Journal</a><a href="#how">How it works</a><a href="#setup">Settings</a></nav>
+  <span class="ksw"><input id="kcode" autocomplete="off" placeholder="Launch code" aria-label="Launch code for the kill switch" hidden><button type="button" id="kill" class="killsw" disabled>Kill switch</button></span>
 </div></div>
 
 <div data-tab="shop" hidden>
@@ -70,7 +72,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:6px;padd
     <h2 style="margin-top:18px">Where to look</h2>
     <div class="srcs" id="rsrcs"></div>
     <div class="ctl">
-      <label>Launch code (from <code>coshop up</code>)<input id="lcode2" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></label>
+      <label>Launch code (printed in Terminal when you started coshop)<input id="lcode2" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></label>
       <button type="button" id="rgo">Preview what will be sent</button>
     </div>
     <p id="rstatus" aria-live="polite"></p>
@@ -116,8 +118,8 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:6px;padd
     <div class="scroll"><table><thead><tr><th>What to shop for</th><th>Budget ($)</th><th>Limits (comma separated)</th><th></th></tr></thead><tbody id="items"></tbody></table></div>
     <div class="ctl">
       <button class="ghost" id="add">Add item</button><button class="ghost" id="reset">Sample basket</button>
-      <span id="dashonly" hidden><label>Launch code (from <code>coshop up</code>)<input id="lcode" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></label></span>
-      <button id="go">Check my basket</button><button class="ghost" id="kill" disabled>Stop</button>
+      <span id="dashonly" hidden><label>Launch code (printed in Terminal when you started coshop)<input id="lcode" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></label></span>
+      <button id="go">Check my basket</button>
     </div>
     <p id="prog" aria-live="polite"></p>
     <p id="status" aria-live="polite"></p>

@@ -140,7 +140,7 @@
 
   // ---------------------------------------------------------------- start a run
   async function start() {
-    if (S.running) return;
+    if (S.running || (S.dash && S.dash.ended)) return;
     readBasket();
     const engines = Object.fromEntries(AGENTS.map(a => [a, $("eng-" + a).value]));
     S.asks = []; S.events = []; S.wires = []; S.answers = {}; S.journalView = null; paintAsks();
@@ -150,7 +150,14 @@
       if (S.mode === "dashboard") await dashRun(engines);
       else await browserRun(engines);
     } catch (e) { $("status").textContent = "Stopped: " + (e && e.message || e); }
-    S.running = false; $("prog").textContent = ""; $("go").disabled = false; $("kill").disabled = true;
+    S.running = false; $("prog").textContent = ""; killState();
+  }
+  // The kill switch is a standing control in the top bar. On the laptop version it works at any moment (it ends the whole run);
+  // in the in-browser version it only has something to interrupt while a check is running.
+  function killState() {
+    const ended = !!(S.dash && S.dash.ended);
+    $("go").disabled = ended;
+    $("kill").disabled = S.mode === "dashboard" ? ended : !S.running;
   }
   async function browserRun(engines) {
     if (!(await R.cryptoReady())) { $("status").textContent = "This browser cannot sign with Ed25519 (WebCrypto). The run does not start without signatures: use a current Chrome, Edge, Safari or Firefox."; return; }
@@ -375,16 +382,21 @@
     S.dash.basket = b.basket_id; paintEngines(b.engines);
     let after = 0; const t0 = Date.now();
     for (;;) {
-      const [, tail] = await dpost("log", "/tail", {session: S.dash.session, after});
+      if (S.dash.killing) break;
+      let tail, a;
+      try { [, tail] = await dpost("log", "/tail", {session: S.dash.session, after}); }
+      catch (e) { if (S.dash.killing || S.dash.killed) break; throw e; }
       for (const ev of (tail.events || [])) { S.events.push(ev); after = Math.max(after, ev.line || after);
         if (ev.peer) wire({from: ev.agent, to: ev.peer, label: (ev.event_type + (ev.route ? " " + ev.route : "")).replace(/_/g, " ")}); }
       paintEvidence();
-      const [, a] = await dpost("verifier", "/asks", {session: S.dash.session});
+      try { [, a] = await dpost("verifier", "/asks", {session: S.dash.session}); }
+      catch (e) { if (S.dash.killing || S.dash.killed) break; throw e; }
       const mine = (a.asks || []).filter(x => x.basket_id === b.basket_id);
       if (mine.length === prefs.items.length || S.dash.killed) { S.asks = mine; break; }
       if (Date.now() - t0 > 180000) { $("status").textContent = "Still waiting after 3 minutes; showing what is done."; S.asks = mine; break; }
       await new Promise(r => setTimeout(r, 600));
     }
+    if (S.dash.killing || S.dash.killed) return;   // the kill switch owns the message from here: nothing is shown as done
     paintEngines(S.asks[0] ? S.asks[0].engines : {}); paintAsks(); show("results");
     S.evidence = {chain_ok: null, events: S.events.length, log_head: null, sigs: []};
     paintEvidence();
@@ -393,9 +405,26 @@
                 output: {asks: S.asks, engines_ran: S.engines, killed: !!S.dash.killed}, evidence: S.evidence, keys: {}});
   }
   async function dashKill() {
-    const [st, r] = await dpost("warden", "/kill", {launch_code: S.dash.code || ($("lcode").value || "").trim(), unit: "all"});
-    S.dash.killed = st === 200;
-    $("status").textContent = st === 200 ? `Every unit stopped (slowest ${Math.max(...Object.values(r.killed))} ms). Keys revoked.` : "Kill refused: " + (r.error || st);
+    const known = (S.dash.code || $("lcode").value || $("lcode2").value || $("kcode").value || "").trim();
+    if (!known) {
+      $("kcode").hidden = false; $("kcode").focus();
+      $("status").textContent = "Type the launch code in the top bar, then press the kill switch again.";
+      return;
+    }
+    S.dash.killing = true;
+    let st, r;
+    try { [st, r] = await dpost("warden", "/kill", {launch_code: known, unit: "all"}); }
+    catch (e) { st = 0; r = {error: "nothing_answered"}; }
+    if (st === 200) {
+      S.dash.killed = true; S.dash.ended = true; S.running = false; killState();
+      $("status").textContent = `Kill switch: every unit stopped (slowest ${Math.max(...Object.values(r.killed))} ms). Keys revoked. Nothing was bought. This run has ended: to use coshop again, start a new one with coshop up --page.`;
+    } else {
+      S.dash.killing = false;
+      if (st === 0) { S.dash.ended = true; killState(); }
+      $("status").textContent = st === 0 ? "Nothing answered: the run has probably ended already. Start a new one with coshop up --page."
+        : "Kill switch refused: " + (r.error || st).toString().replace(/_/g, " ") + (st === 403 ? ". Check the launch code and try again." : "");
+      if (st === 403) { $("kcode").hidden = false; }
+    }
   }
   async function dashAnswer(n, ans) { await dpost("verifier", "/answer", {session: S.dash.session, basket_id: S.asks[n].basket_id, item_id: S.asks[n].item_id, answer: ans}); }
   async function dashBuy(n) {
@@ -620,6 +649,7 @@
     if (await detectDashboard()) S.mode = "dashboard";
     $("mode").textContent = S.mode === "dashboard" ? "Mode: dashboard for the local services (127.0.0.1)" : "Mode: in-browser — every agent runs in this page";
     $("dashonly").hidden = S.mode !== "dashboard";
+    killState();
     paintBoard(); paintBasket(); paintCounts(); paintAsks(); paintJournal(); paintEvidence(); paintSetSum();
     paintReal();
     // A remembered #shop (browsers reopen the last address) is only useful where real checks can run:
