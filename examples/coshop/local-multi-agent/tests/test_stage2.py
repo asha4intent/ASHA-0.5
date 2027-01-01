@@ -351,6 +351,11 @@ class Warden_Tests(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def boot(self, root=ROOT, **kw):
+        if os.environ.get("CI") and sys.platform == "darwin":
+            # A fresh macOS runner needs well over 15 s for a unit's first heartbeat (first import of the signing library),
+            # so the warden's "silent" limit would stop and restart healthy units. Widen the limit there only.
+            from warden.serve import DOWN_AFTER_S
+            kw["down_after"] = kw.get("down_after", DOWN_AFTER_S) * 6
         self.w = self.Warden(self.run_dir, root=root, **kw)
         self.svc = self.w.service()
         threading.Thread(target=self.svc.serve_forever, daemon=True).start()
