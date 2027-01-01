@@ -355,7 +355,7 @@ class Warden_Tests(unittest.TestCase):
             # A fresh macOS runner needs well over 15 s for a unit's first heartbeat (first import of the signing library),
             # so the warden's "silent" limit would stop and restart healthy units. Widen the limit there only.
             from warden.serve import DOWN_AFTER_S
-            kw["down_after"] = kw.get("down_after", DOWN_AFTER_S) * 6
+            kw["down_after"] = max(kw.get("down_after", DOWN_AFTER_S) * 6, 45)
         self.w = self.Warden(self.run_dir, root=root, **kw)
         self.svc = self.w.service()
         threading.Thread(target=self.svc.serve_forever, daemon=True).start()
@@ -365,7 +365,7 @@ class Warden_Tests(unittest.TestCase):
         """Wait for a unit state. Hosted runners are slower than a laptop, so CI waits three times as long;
         on failure say what the unit was doing, because its own output is not kept."""
         if os.environ.get("CI"):
-            timeout *= 8 if sys.platform == "darwin" else 3   # a fresh macOS runner starts Python units very slowly
+            timeout *= 16 if sys.platform == "darwin" else 3   # a fresh macOS runner starts Python units very slowly
         end = time.time() + timeout
         while time.time() < end:
             if self.w.units[unit].state == state:
@@ -479,7 +479,8 @@ class Warden_Tests(unittest.TestCase):
 
     def test_WRD_run_evidence_verifies_from_public_keys(self):
         self.boot()
-        self.assertTrue(self.wait_state("feeds", "up"))
+        for unit in list(self.w.units):    # every unit has written its first evidence before the run is ended
+            self.assertTrue(self.wait_state(unit, "up"))
         self.w.kill("all")
         with open(os.path.join(self.run_dir, "public_keys.json"), encoding="utf-8") as f:
             pk = json.load(f)
