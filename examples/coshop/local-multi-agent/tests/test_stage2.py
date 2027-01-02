@@ -481,6 +481,10 @@ class Warden_Tests(unittest.TestCase):
         self.boot()
         for unit in list(self.w.units):    # every unit has written its first evidence before the run is ended
             self.assertTrue(self.wait_state(unit, "up"))
+        ev = os.path.join(self.run_dir, "coshop.jsonl")
+        end = time.time() + 60 * (3 if os.environ.get("CI") else 1)
+        while time.time() < end and not (os.path.exists(ev) and sum(1 for _ in open(ev, "rb")) >= 5):
+            time.sleep(0.5)     # the units' first evidence reaches the log a moment after they report up
         self.w.kill("all")
         with open(os.path.join(self.run_dir, "public_keys.json"), encoding="utf-8") as f:
             pk = json.load(f)

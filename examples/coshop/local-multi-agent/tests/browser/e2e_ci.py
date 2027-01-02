@@ -22,6 +22,19 @@ import threading
 q = queue.Queue()
 threading.Thread(target=lambda: [q.put(l) for l in up.stdout] or q.put(None), daemon=True).start()   # readline() alone cannot time out
 t0 = time.time()
+def watchdog():   # a hung run must say where it hung: a job stopped by its time limit keeps no log
+    time.sleep(1200)
+    print("e2e watchdog: still running after 20 minutes; coshop up output so far:\n" + "\n".join(lines[-60:]), flush=True)
+    try:
+        log = os.path.join(run_dir if run_dir and os.path.isabs(run_dir) else os.path.join(ROOT, run_dir or "run"), "coshop.jsonl")
+        with open(log, encoding="utf-8") as f:
+            for l in f.readlines()[-40:]:
+                d = json.loads(l)
+                print("  evidence:", d.get("event"), d.get("peer"), d.get("decision"), d.get("reason_code"), flush=True)
+    except Exception as e:
+        print("  (no evidence log readable:", repr(e), ")", flush=True)
+    os._exit(3)
+threading.Thread(target=watchdog, daemon=True).start()
 while time.time() - t0 < 90 and not (code and run_dir and any("Dashboard:" in l for l in lines)):
     try:
         line = q.get(timeout=2)
