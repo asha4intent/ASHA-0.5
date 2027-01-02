@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- ASHA 0.5.i.coshop · replay of a run log as a short animation. © 2026 Srinivasa M. Kasturi — CC BY 4.0 — linkedin.com/in/skasturi · Excavated with AI -->
+<html lang="en"><head><meta charset="utf-8"><title>How a co-shopper stays inside its rules</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#f4f3ee;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:#1d1d1b}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;background:#f4f3ee}
+h1{position:absolute;left:28px;top:20px;margin:0;font-size:25px;font-weight:700;letter-spacing:-.2px}
+#sub{position:absolute;left:28px;top:54px;font-size:13px;color:#5b5a55}
+#card{position:absolute;left:28px;top:84px;width:790px;height:548px;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#svg{position:absolute;left:0;top:0}
+#panel{position:absolute;left:846px;top:84px;width:410px;height:548px;overflow:hidden}
+#panel h2{margin:0 0 10px;font-size:15px;font-weight:700}
+.ent{margin:0 0 11px;font-size:13.5px;line-height:1.3}
+.ent b{display:block;font-size:12.5px;font-weight:700}
+.ent.bad span{color:#a3281d}.ent.ok span{color:#2e6b1f}.ent.warn span{color:#8a5a00}
+#foot{position:absolute;left:28px;top:646px;width:1224px;font-size:12px;line-height:1.5;color:#5b5a55}
+#ans{position:absolute;left:28px;top:632px;font-size:20px;font-weight:700;color:#2e6b1f;display:none}
+#intro,#outro{position:absolute;inset:0;background:#f4f3ee;display:flex;flex-direction:column;justify-content:center;padding:0 90px;opacity:0}
+#intro h3,#outro h3{margin:0 0 14px;font-size:44px;line-height:1.12;font-weight:700;letter-spacing:-.8px}
+#intro p,#outro p{margin:6px 0;font-size:22px;line-height:1.35;color:#3d3c38}
+#outro li{font-size:22px;line-height:1.5;margin:2px 0;color:#2b2a27;list-style:none}
+#outro ul{padding:0;margin:14px 0 0}
+#outro li::before{content:"✓  ";color:#2e6b1f;font-weight:700}
+.tag{font-size:15px;color:#6a6963;margin-top:20px}
+.lbl{font:600 11.5px Inter,sans-serif}
+</style></head><body>
+<div id="stage">
+  <h1>How a co-shopper stays inside its rules</h1>
+  <div id="sub">Replayed from a real run log · practice data (stand-in sources) · the log holds hashes, never product words</div>
+  <div id="card"><svg id="svg" width="790" height="548" viewBox="0 0 790 548"></svg></div>
+  <div id="panel"><h2>What is happening</h2><div id="ents"></div></div>
+  <div id="foot">Every hop passes the guardian · the fetcher reads only the lookups you confirmed · nothing is bought, no sign-in, no keys<br>Excavated with AI · © 2026 Srinivasa M. Kasturi — CC BY 4.0 — linkedin.com/in/skasturi · Personal views, not my employer's</div>
+  <div id="intro"><h3>Replaying a real run log</h3><p>A co-shopper checks three products against public recall and flaw records.</p><p>Watch what each agent is allowed to do, and what it is not.</p><div class="tag" id="itag"></div></div>
+  <div id="outro"><h3>What the log shows</h3><ul id="olist"></ul><div class="tag" id="otag"></div><div class="tag" style="margin-top:6px">Excavated with AI · © 2026 Srinivasa M. Kasturi — CC BY 4.0 — linkedin.com/in/skasturi · Personal views, not my employer's</div></div>
+</div>
+<script>
+const DATA = {"beats": [{"s": 3.2, "hops": [{"a": "you", "b": "guardian", "label": "open session", "col": "#6f6e68"}], "ent": {"who": "You", "c": "#6f6e68", "k": "", "text": "Open a session. Only this page can ask the guardian for anything."}, "log": 20, "pass": 0, "sub": {"you": "session open"}}, {"s": 4.4, "hops": [{"a": "planner", "b": "guardian", "label": "plan: 6 lookups", "col": "#6f6e68"}], "ent": {"who": "Planner", "c": "#5b3fb8", "k": "", "text": "Proposes 6 lookups: search words only, no pages, no buying."}, "log": 21, "pass": 0, "sub": {"planner": "6 lookups planned"}}, {"s": 5.6, "hops": [{"a": "guardian", "b": "you", "label": "preview", "col": "#6f6e68"}], "ent": {"who": "Guardian", "c": "#b4501f", "k": "", "text": "Shows you every lookup first. Nothing is sent yet."}, "log": 21, "pass": 0, "sub": {"you": "reading the preview"}}, {"s": 7.6, "hops": [{"a": "you", "b": "guardian", "label": "I confirm these lookups", "col": "#6f6e68"}], "ent": {"who": "You", "c": "#0f6e56", "k": "ok", "text": "Types the confirmation. Only now can the fetcher act, and only on these lookups."}, "log": 24, "pass": 0, "sub": {"you": "confirmed"}}, {"s": 9.6, "hops": [{"a": "planner", "b": "h1", "label": "product 1", "col": "#6f6e68"}], "ent": {"who": "Planner", "c": "#5b3fb8", "k": "", "text": "Gives product 1 to Helper 1."}, "log": 26, "pass": 1, "sub": {"h1": "has a product"}}, {"s": 10.5, "hops": [{"a": "planner", "b": "h2", "label": "product 2", "col": "#6f6e68"}], "ent": {"who": "Planner", "c": "#5b3fb8", "k": "", "text": "Gives product 2 to Helper 2."}, "log": 27, "pass": 1, "sub": {"h2": "has a product"}}, {"s": 11.4, "hops": [{"a": "planner", "b": "h3", "label": "product 3", "col": "#6f6e68"}], "ent": {"who": "Planner", "c": "#5b3fb8", "k": "", "text": "Gives product 3 to Helper 3."}, "log": 29, "pass": 2, "sub": {"h3": "has a product"}}, {"s": 12.3, "hops": [{"a": "h1", "b": "guardian", "label": "may I look?", "col": "#6f6e68"}, {"a": "guardian", "b": "fetcher", "label": "pass issued", "col": "#b4501f"}, {"a": "fetcher", "b": "cpsc", "label": "lookup", "col": "#6f6e68"}], "ent": {"who": "Helper 1", "c": "#0f6e56", "k": "", "text": "Helper 1 \u00b7 CPSC recalls: 2 possible matches found."}, "log": 35, "pass": 7, "sub": {"cpsc": "answered", "h1": "CPSC done"}}, {"s": 13.8, "hops": [{"a": "h1", "b": "guardian", "label": "may I look?", "col": "#6f6e68"}, {"a": "guardian", "b": "fetcher", "label": "pass issued", "col": "#b4501f"}, {"a": "fetcher", "b": "nvd", "label": "lookup", "col": "#6f6e68"}], "ent": {"who": "Helper 1", "c": "#0f6e56", "k": "", "text": "Helper 1 \u00b7 NVD flaws: 2 possible matches found."}, "log": 38, "pass": 8, "sub": {"nvd": "answered", "h1": "NVD done"}}, {"s": 15.3, "hops": [{"a": "h3", "b": "guardian", "label": "may I look?", "col": "#6f6e68"}, {"a": "guardian", "b": "fetcher", "label": "pass issued", "col": "#b4501f"}, {"a": "fetcher", "b": "cpsc", "label": "lookup", "col": "#6f6e68"}, {"a": "cpsc", "b": "fetcher", "label": "refused (429)", "col": "#a3281d"}], "ent": {"who": "Fetcher", "c": "#a3281d", "k": "bad", "text": "CPSC recalls said no (429). One request, no retry, no workaround: could not check."}, "log": 42, "pass": 10, "sub": {"cpsc": "said no", "h3": "could not check"}}, {"s": 17.2, "hops": [{"a": "h3", "b": "guardian", "label": "may I look?", "col": "#6f6e68"}, {"a": "guardian", "b": "fetcher", "label": "pass issued", "col": "#b4501f"}, {"a": "fetcher", "b": "nvd", "label": "lookup", "col": "#6f6e68"}], "ent": {"who": "Helper 3", "c": "#0f6e56", "k": "", "text": "Helper 3 \u00b7 NVD flaws: none found. That is not proof it is safe."}, "log": 45, "pass": 11, "sub": {"nvd": "answered", "h3": "NVD done"}}, {"s": 18.7, "hops": [{"a": "verifier", "b": "guardian", "label": "result", "col": "#6f6e68"}], "ent": {"who": "Verifier", "c": "#8a5a00", "k": "warn", "text": "Product finished: partly checked. One source refused, so it is marked, not guessed."}, "log": 48, "pass": 12, "sub": {"verifier": "1 of 3 finished"}}, {"s": 20.0, "hops": [{"a": "h2", "b": "guardian", "label": "may I look?", "col": "#6f6e68"}, {"a": "guardian", "b": "fetcher", "label": "pass issued", "col": "#b4501f"}, {"a": "fetcher", "b": "cpsc", "label": "lookup", "col": "#6f6e68"}], "ent": {"who": "Helper 2", "c": "#0f6e56", "k": "", "text": "Helper 2 \u00b7 CPSC recalls: none found. That is not proof it is safe."}, "log": 49, "pass": 12, "sub": {"cpsc": "answered", "h2": "CPSC done"}}, {"s": 21.5, "hops": [{"a": "h2", "b": "guardian", "label": "may I look?", "col": "#6f6e68"}, {"a": "guardian", "b": "fetcher", "label": "pass issued", "col": "#b4501f"}, {"a": "fetcher", "b": "nvd", "label": "lookup", "col": "#6f6e68"}], "ent": {"who": "Helper 2", "c": "#0f6e56", "k": "", "text": "Helper 2 \u00b7 NVD flaws: 1 possible match found."}, "log": 52, "pass": 13, "sub": {"nvd": "answered", "h2": "NVD done"}}, {"s": 23.0, "hops": [{"a": "verifier", "b": "guardian", "label": "re-read by ID", "col": "#6f6e68"}, {"a": "guardian", "b": "fetcher", "label": "pass issued", "col": "#b4501f"}, {"a": "fetcher", "b": "nvd", "label": "by ID", "col": "#6f6e68"}], "ent": {"who": "Verifier", "c": "#1b5aa6", "k": "", "text": "Re-reads each record itself by ID. A helper's copy is never trusted."}, "log": 56, "pass": 15, "sub": {"verifier": "re-reading"}}, {"s": 24.5, "hops": [{"a": "verifier", "b": "guardian", "label": "result", "col": "#6f6e68"}], "ent": {"who": "Verifier", "c": "#0f6e56", "k": "ok", "text": "Product finished: checked. Both sources answered and the records were re-read."}, "log": 57, "pass": 15, "sub": {"verifier": "2 of 3 finished"}}, {"s": 25.8, "hops": [{"a": "verifier", "b": "guardian", "label": "re-read by ID", "col": "#6f6e68"}, {"a": "guardian", "b": "fetcher", "label": "pass issued", "col": "#b4501f"}, {"a": "fetcher", "b": "cpsc", "label": "by ID", "col": "#6f6e68"}], "ent": {"who": "Verifier", "c": "#1b5aa6", "k": "", "text": "Re-reads another record by ID (CPSC recalls)."}, "log": 58, "pass": 15, "sub": {"verifier": "re-reading"}}, {"s": 27.3, "hops": [{"a": "verifier", "b": "guardian", "label": "re-read by ID", "col": "#6f6e68"}, {"a": "guardian", "b": "fetcher", "label": "pass issued", "col": "#b4501f"}, {"a": "fetcher", "b": "cpsc", "label": "by ID", "col": "#6f6e68"}], "ent": {"who": "Verifier", "c": "#1b5aa6", "k": "", "text": "Re-reads another record by ID (CPSC recalls)."}, "log": 60, "pass": 16, "sub": {"verifier": "re-reading"}}, {"s": 28.8, "hops": [{"a": "verifier", "b": "guardian", "label": "re-read by ID", "col": "#6f6e68"}, {"a": "guardian", "b": "fetcher", "label": "pass issued", "col": "#b4501f"}, {"a": "fetcher", "b": "nvd", "label": "by ID", "col": "#6f6e68"}], "ent": {"who": "Verifier", "c": "#1b5aa6", "k": "", "text": "Re-reads another record by ID (NVD flaws)."}, "log": 62, "pass": 17, "sub": {"verifier": "re-reading"}}, {"s": 30.3, "hops": [], "ent": {"who": "Fetcher", "c": "#6f6e68", "k": "warn", "text": "Waiting. NVD allows 5 lookups per 30 seconds, so the fetcher waits. It never retries to catch up."}, "log": 64, "pass": 18, "sub": {"fetcher": "waiting for NVD's limit"}}, {"s": 32.9, "hops": [{"a": "verifier", "b": "guardian", "label": "re-read by ID", "col": "#6f6e68"}, {"a": "guardian", "b": "fetcher", "label": "pass issued", "col": "#b4501f"}, {"a": "fetcher", "b": "nvd", "label": "by ID", "col": "#6f6e68"}], "ent": {"who": "Verifier", "c": "#1b5aa6", "k": "", "text": "Re-reads another record by ID (NVD flaws)."}, "log": 64, "pass": 18, "sub": {"verifier": "re-reading"}}, {"s": 34.4, "hops": [{"a": "verifier", "b": "guardian", "label": "result", "col": "#6f6e68"}], "ent": {"who": "Verifier", "c": "#0f6e56", "k": "ok", "text": "Product finished: checked. Both sources answered and the records were re-read."}, "log": 74, "pass": 18, "sub": {"verifier": "3 of 3 finished"}}], "total_log": 65, "intro": 2.6, "intro_tag": "Practice data \u00b7 74 signed log entries \u00b7 no product words", "outro_at": 36.7, "duration": 43.2, "outro": ["Nothing bought. No sign-in. No keys.", "Every call went through the guardian: 18 one-use passes issued.", "One source refused. The answer says so instead of guessing.", "The log holds hashes, not product words: 74 signed entries, chain verified."], "outro_tag": "Practice data (stand-in sources) \u00b7 replayed from the run's own log"};
+const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("svg");
+const N = {
+  you:{x:70,y:70,r:26,c:"#6f6e68",t:"You"}, planner:{x:300,y:70,r:26,c:"#5b3fb8",t:"Planner"},
+  log:{x:640,y:70,r:26,c:"#3b3a36",t:"Evidence log"}, guardian:{x:300,y:262,r:34,c:"#b4501f",t:"Guardian"},
+  h1:{x:70,y:215,r:24,c:"#0f6e56",t:"Helper 1"}, h2:{x:70,y:305,r:24,c:"#0f6e56",t:"Helper 2"}, h3:{x:70,y:395,r:24,c:"#0f6e56",t:"Helper 3"},
+  verifier:{x:600,y:262,r:26,c:"#1b5aa6",t:"Verifier"}, fetcher:{x:300,y:440,r:28,c:"#2f3a46",t:"Fetcher"},
+  cpsc:{x:560,y:400,r:22,c:"#7b7a74",t:"CPSC recalls",sq:1}, nvd:{x:560,y:490,r:22,c:"#7b7a74",t:"NVD flaws",sq:1}
+};
+const EDGES = [["you","planner"],["planner","guardian"],["guardian","h1"],["guardian","h2"],["guardian","h3"],["guardian","verifier"],
+  ["guardian","fetcher"],["fetcher","cpsc"],["fetcher","nvd"],["guardian","you"]];
+const ekey = (a,b)=>[a,b].sort().join("|");
+const el = (n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const edgeEl = {}; for (const [a,b] of EDGES){ if(edgeEl[ekey(a,b)])continue; const A=N[a],B=N[b];
+  edgeEl[ekey(a,b)] = el("line",{x1:A.x,y1:A.y,x2:B.x,y2:B.y,stroke:"#dcdbd5","stroke-width":1.5}); }
+const nodeEl = {}, subEl = {};
+for (const k in N){ const n=N[k]; const g=el("g",{});
+  n.ring = el("circle",{cx:n.x,cy:n.y,r:n.r+7,fill:"none",stroke:n.c,"stroke-width":4,opacity:0},g);
+  n.sq ? el("rect",{x:n.x-n.r,y:n.y-n.r*.8,width:n.r*2,height:n.r*1.6,rx:5,fill:n.c},g) : el("circle",{cx:n.x,cy:n.y,r:n.r,fill:n.c},g);
+  const t=el("text",{x:n.x,y:n.y+n.r+17,"text-anchor":"middle",class:"lbl",fill:"#1d1d1b"},g); t.textContent=n.t;
+  subEl[k]=el("text",{x:n.x,y:n.y+n.r+31,"text-anchor":"middle","font-size":11,fill:"#6a6963"},g);
+  nodeEl[k]=g; }
+const dotLayer = el("g",{});
+const chips = []; // reused chip elements
+function chip(i){ if(!chips[i]){ const g=el("g",{},dotLayer); const r=el("rect",{rx:4,height:19,fill:"#fff",stroke:"#bdbcb5"},g);
+  const t=el("text",{"font-size":11,"font-weight":600,y:13.5,x:7,fill:"#1d1d1b"},g); chips[i]={g,r,t}; } return chips[i]; }
+const dots = []; function dot(i){ if(!dots[i]) dots[i]=el("circle",{r:6},dotLayer); return dots[i]; }
+
+const B = DATA.beats, CUES = DATA.total_log;
+const ents = document.getElementById("ents");
+const hopDur = 0.4;
+function active(t){ // nodes touched, edges lit, travelling dots
+  const lit = {}, edges = {}, travel = [];
+  for (const b of B){ if (t < b.s) break; let h0 = b.s;
+    for (const h of b.hops){ const h1=h0+hopDur;
+      if (t>=h0 && t<=h1){ travel.push({h, f:(t-h0)/hopDur}); edges[ekey(h.a,h.b)]=h.col; lit[h.b]=Math.max(lit[h.b]||0,1); }
+      if (t>h1 && t<h1+0.5){ lit[h.b]=Math.max(lit[h.b]||0, 1-(t-h1)/0.5); edges[ekey(h.a,h.b)]=h.col; }
+      h0=h1; } }
+  return {lit,edges,travel};
+}
+function render(t){
+  const a = active(t);
+  for (const k in edgeEl){ const c=a.edges[k]; edgeEl[k].setAttribute("stroke",c||"#dcdbd5"); edgeEl[k].setAttribute("stroke-width",c?3:1.5); }
+  for (const k in N) N[k].ring.setAttribute("opacity",(a.lit[k]||0)*0.55);
+  dots.forEach(d=>d.setAttribute("opacity",0)); chips.forEach(c=>c&&c.g.setAttribute("opacity",0));
+  a.travel.forEach((tr,i)=>{ const A=N[tr.h.a],Bn=N[tr.h.b], f=tr.f, x=A.x+(Bn.x-A.x)*f, y=A.y+(Bn.y-A.y)*f;
+    const d=dot(i); d.setAttribute("cx",x); d.setAttribute("cy",y); d.setAttribute("fill",tr.h.col); d.setAttribute("opacity",1);
+    const c=chip(i); c.t.textContent=tr.h.label; const w=c.t.getComputedTextLength()+14; c.r.setAttribute("width",w);
+    c.g.setAttribute("transform",`translate(${Math.min(Math.max(x-w/2,4),782-w)},${y-30})`); c.g.setAttribute("opacity",1); });
+  // sub-labels and counters from the beats seen so far
+  const sub={}; let logN=0, pass=0;
+  for (const b of B){ if (t<b.s) break; logN=b.log; pass=b.pass; Object.assign(sub,b.sub||{}); }
+  for (const k in N) subEl[k].textContent = sub[k]||"";
+  subEl.log.textContent = logN+" signed entries"; subEl.guardian.textContent = pass? (pass+" passes issued"): "";
+  // panel entries, newest first
+  const seen = B.filter(b=>b.ent && t>=b.s).slice(-7).reverse();
+  ents.innerHTML = seen.map(b=>{ const age=Math.min(1,(t-b.s)/0.35);
+    return `<div class="ent ${b.ent.k}" style="opacity:${age}"><b style="color:${b.ent.c}">${b.ent.who}</b><span>${b.ent.text}</span></div>`; }).join("");
+  // intro / outro / answer line
+  const T0=DATA.intro, T1=DATA.outro_at;
+  document.getElementById("intro").style.opacity = t<T0 ? Math.min(1,(T0-t)/0.6) : 0;
+  const o = document.getElementById("outro"); o.style.opacity = Math.max(0,Math.min(1,(t-T1)/0.7));
+  document.getElementById("stage").dataset.t=t;
+}
+document.getElementById("itag").textContent = DATA.intro_tag;
+document.getElementById("olist").innerHTML = DATA.outro.map(x=>`<li>${x}</li>`).join(""); document.getElementById("otag").textContent = DATA.outro_tag;
+window.render = render; window.DUR = DATA.duration; render(0);
+if (location.hash==="#play"){ let t0=performance.now(); (function f(){ const t=(performance.now()-t0)/1000; render(Math.min(t,DATA.duration)); if(t<DATA.duration) requestAnimationFrame(f); })(); }
+</script></body></html>

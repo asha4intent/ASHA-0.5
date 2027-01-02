@@ -1,0 +1,45 @@
+{
+ "about": "© 2026 Srinivasa M. Kasturi — CC BY 4.0 — linkedin.com/in/skasturi · Excavated with AI · Real-data sources for ASHA 0.5.i.coshop.0.2. Pinned: any change (a new source, host, parameter or limit) is reviewed by Srinivasa M. Kasturi. Only the fetcher reads it.",
+ "version": "r1",
+ "user_agent": "asha-coshop/0.2 (personal product check; one request per lookup; contact via linkedin.com/in/skasturi)",
+ "sources": {
+  "cpsc_recalls": {
+   "name": "CPSC recalls (U.S. Consumer Product Safety Commission)",
+   "upstream": "US-CPSC",
+   "what_it_answers": "Has this product been recalled in the U.S.?",
+   "host": "www.saferproducts.gov",
+   "path": "/RestWebServices/Recall",
+   "fixed_params": {"format": "json"},
+   "search_params": {"maker": "Manufacturer", "model": "ProductName"},
+   "reread_param": "RecallID",
+   "allowed_params": ["format", "Manufacturer", "ProductName", "RecallID"],
+   "needs_key": false,
+   "key": null,
+   "rate": {"requests": 1, "per_seconds": 2},
+   "cache_max_age_s": 86400,
+   "max_bytes": 2000000,
+   "max_records": 25,
+   "terms": "Public U.S. government data (public domain label on data.gov); the programmer's guide states no usage limits. Unknown parameter names return every recall, so only the parameters listed here are ever sent.",
+   "doc": "https://www.cpsc.gov/Recalls/CPSC-Recalls-Application-Program-Interface-API-Information"
+  },
+  "nvd_cves": {
+   "name": "Known security flaws (NIST National Vulnerability Database)",
+   "upstream": "US-NIST-NVD",
+   "what_it_answers": "Are there published security flaws (CVEs) that name this maker and model?",
+   "host": "services.nvd.nist.gov",
+   "path": "/rest/json/cves/2.0",
+   "fixed_params": {"resultsPerPage": "20"},
+   "search_params": {"phrase": "keywordSearch"},
+   "search_flags": {"keywordExactMatch": ""},
+   "reread_param": "cveId",
+   "allowed_params": ["resultsPerPage", "keywordSearch", "keywordExactMatch", "cveId"],
+   "needs_key": false,
+   "rate": {"requests": 5, "per_seconds": 30},
+   "cache_max_age_s": 86400,
+   "max_bytes": 2000000,
+   "max_records": 20,
+   "terms": "Public U.S. government data. Used without a key: 5 requests per rolling 30 seconds, kept by waiting.",
+   "doc": "https://nvd.nist.gov/developers/start-here"
+  }
+ }
+}

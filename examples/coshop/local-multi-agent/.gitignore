@@ -1,0 +1,12 @@
+# runs hold private keys, launch hashes, caches and evidence: never committed
+run/
+*.key
+__pycache__/
+*.pyc
+node_modules/
+e2e.png
+shot.png
+*.log
+.DS_Store
+.venv/
+e2e-preview.png

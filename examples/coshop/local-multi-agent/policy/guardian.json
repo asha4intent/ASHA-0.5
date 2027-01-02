@@ -1,0 +1,144 @@
+{
+ "about": "\u00a9 2026 Srinivasa M. Kasturi \u2014 CC BY 4.0 \u2014 linkedin.com/in/skasturi \u00b7 Excavated with AI \u00b7 guardian policy, pinned; any change is reviewed by Srinivasa M. Kasturi",
+ "calls": [
+  [
+   "planner",
+   "helper-*",
+   "/chunk"
+  ],
+  [
+   "helper-*",
+   "verifier",
+   "/result"
+  ],
+  [
+   "planner",
+   "verifier",
+   "/expect"
+  ],
+  [
+   "verifier",
+   "planner",
+   "/reask"
+  ],
+  [
+   "helper-*",
+   "feeds",
+   "/read"
+  ],
+  [
+   "helper-*",
+   "feeds",
+   "/index"
+  ],
+  [
+   "verifier",
+   "feeds",
+   "/read"
+  ],
+  [
+   "verifier",
+   "feeds",
+   "/index"
+  ],
+  [
+   "planner",
+   "verifier",
+   "/chunk_failed"
+  ],
+  [
+   "verifier",
+   "planner",
+   "/score"
+  ],
+  [
+   "helper-*",
+   "verifier",
+   "/score_result"
+  ],
+  [
+   "planner",
+   "verifier",
+   "/real/expect"
+  ],
+  [
+   "planner",
+   "helper-*",
+   "/real/check"
+  ],
+  [
+   "helper-*",
+   "fetcher",
+   "/lookup"
+  ],
+  [
+   "helper-*",
+   "verifier",
+   "/real/result"
+  ],
+  [
+   "verifier",
+   "fetcher",
+   "/reread"
+  ]
+ ],
+ "feeds_sources": [
+  "ledger:prices",
+  "maker:M1",
+  "maker:M2",
+  "maker:M3",
+  "maker:M4",
+  "maker:M5",
+  "policy:A",
+  "policy:B",
+  "policy:C",
+  "policy:D",
+  "registry:devices",
+  "registry:sellers",
+  "store:A",
+  "store:B",
+  "store:C",
+  "store:D"
+ ],
+ "human_only": {
+  "engine_off_device": "I confirm sending off this computer",
+  "rule_of_two": "I confirm this step",
+  "share_personal_data": "I confirm sharing",
+  "sign_in": "I confirm sign in",
+  "stub_buy": "I confirm stub buy",
+  "send_lookups": "I confirm these lookups"
+ },
+ "human_request_ttl_s": 300,
+ "launch_code_max_failures": 5,
+ "policy_version": "p5",
+ "rule_of_two": true,
+ "session_checkers": [
+  "planner",
+  "verifier",
+  "log"
+ ],
+ "plan_ttl_s": 900,
+ "plan_max_lookups": 40,
+ "real_sources": {
+  "cpsc_recalls": {
+   "host": "www.saferproducts.gov",
+   "params": [
+    "Manufacturer",
+    "ProductName"
+   ]
+  },
+  "nvd_cves": {
+   "host": "services.nvd.nist.gov",
+   "params": [
+    "keywordExactMatch",
+    "keywordSearch"
+   ]
+  }
+ },
+ "egress": {
+  "fetcher": [
+   "services.nvd.nist.gov",
+   "www.saferproducts.gov"
+  ]
+ }
+}

@@ -1,0 +1,275 @@
+#!/usr/bin/env python3
+# ASHA 0.5.i.coshop.0.2 · coshop — the launcher (`up`), pins, log check, stop
+# © 2026 Srinivasa M. Kasturi — Apache-2.0 — linkedin.com/in/skasturi · Excavated with AI · Personal views from a private learning lab, not my employer's.
+"""
+  python3 coshop up [--free-ports] [--refuse store:D=403,...] [--page] [--real [--standin tests/fixtures/real]] [--ollama-url http://127.0.0.1:11434]
+        --real lets the fetcher look up products you name (CPSC recalls, NVD flaws); needs --page, where every lookup is
+        previewed and confirmed. Without --real, no unit can reach the internet.
+        --page serves the dashboard at http://127.0.0.1:8800 and lets only that origin call the page routes.
+        Without it no page server runs and every page route refuses (absent means the secure value).
+                    [--ollama-url http://127.0.0.1:11434]   (Ollama must be on this computer)
+        makes a run folder (0700), one Ed25519 key per unit (each 0600, read only by that unit),
+        public_keys.json, a launch code (printed here, stored only as a salted hash), and starts the warden.
+        Ctrl+C stops every unit through the warden and deletes the run's private keys.
+  python3 coshop pin            rewrite pins.json (review the diff before committing)
+  python3 coshop pin --check    do the committed pins match the files? (exit 1 if not)
+  (Windows: use `py coshop ...` in place of `python3 coshop ...`)
+  python3 coshop verify-log RUN_DIR
+  python3 coshop down RUN_DIR   ask a running warden to stop everything
+Nothing here can buy anything: there is no purchase code in this repository (INV-10)."""
+import hashlib
+import json
+import os
+import secrets
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import time
+import uuid
+
+# Preflight: say plainly what is missing before anything starts (a Mac's built-in Python is 3.9 and cannot run this).
+_WIN = os.name == "nt"
+if sys.version_info < (3, 11):
+    sys.exit("coshop needs Python 3.11 or newer; this is " + sys.version.split()[0] + ".\n"
+             "Install Python 3.12 from https://www.python.org/downloads/ (or `brew install python@3.12`), then run:\n"
+             + ("  py -3.12 -m pip install -r requirements.txt\n  py -3.12 coshop up --page --real" if _WIN else
+                "  python3.12 -m pip install -r requirements.txt\n  python3.12 coshop up --page --real"))
+try:
+    import cryptography  # noqa: F401
+except ImportError:
+    sys.exit("The open-source `cryptography` package is not installed for this Python (" + sys.executable + ").\n"
+             "Install it with:  " + sys.executable + " -m pip install -r requirements.txt")
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ROOT)
+from common.platform_env import WINDOWS, child_env, kill_tree, make_private, python_cmd, stop_signals  # noqa: E402
+PY = python_cmd()
+sys.path.insert(0, ROOT)
+
+from common import pins  # noqa: E402
+from common.signing import AgentKey  # noqa: E402
+
+DEFAULT_PORTS = {"warden": 8804, "log": 8805, "guardian": 8803, "feeds": 8820, "planner": 8801, "verifier": 8802,
+                 "helper-1": 8811, "helper-2": 8812, "helper-3": 8813, "helper-4": 8814, "fetcher": 8821}
+ALL_UNITS = ["warden", "log", "guardian", "feeds", "fetcher", "planner", "verifier", "helper-1", "helper-2", "helper-3", "helper-4"]
+B32 = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"   # no I, L, O, 0, 1
+
+
+def launch_code():
+    raw = "".join(secrets.choice(B32) for _ in range(12))
+    return f"{raw[0:4]}-{raw[4:8]}-{raw[8:12]}"
+
+
+def free_port():
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+def make_run(units, free_ports=False, refuse=None, page_origin=None, base=None, ollama_url="http://127.0.0.1:11434",
+             real_data=False, standin=None):
+    """Create the run folder. Returns (run_dir, launch_code). Used by `up` and by the tests."""
+    import re
+    if not re.match(r"^http://127\.0\.0\.1:\d{2,5}$", ollama_url):   # checked before anything is written
+        raise SystemExit("--ollama-url must be http://127.0.0.1:<port>: nothing leaves this computer")
+    run_id = "run-" + time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6]
+    base = base or os.path.join(ROOT, "run")
+    os.makedirs(base, mode=0o700, exist_ok=True)
+    run_dir = os.path.join(base, run_id)
+    os.makedirs(os.path.join(run_dir, "keys"), mode=0o700)
+    make_private(run_dir, is_dir=True)                     # before any key or code is written
+    make_private(os.path.join(run_dir, "keys"), is_dir=True)
+    pubs = {}
+    for u in units:
+        k = AgentKey.generate(u)
+        path = os.path.join(run_dir, "keys", f"{u}.key")
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write(k.private_b64())
+        make_private(path)
+        pubs[u] = k.public_b64()
+    with open(os.path.join(run_dir, "public_keys.json"), "w", encoding="utf-8") as f:
+        json.dump({"run_id": run_id, "public_keys": pubs}, f, indent=1)
+    code = launch_code()
+    salt = secrets.token_bytes(16)
+    fd = os.open(os.path.join(run_dir, "launch.json"), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump({"salt": salt.hex(), "hash": hashlib.sha256(salt + code.encode()).hexdigest()}, f)
+    ports = {u: (free_port() if free_ports else DEFAULT_PORTS[u]) for u in units}
+    topo = {"run_id": run_id, "page_origin": page_origin, "feeds_refuse": refuse or {}, "ollama_url": ollama_url,
+            "real_data": bool(real_data), "fetch_standin": standin,
+            "units": {u: {"port": ports[u]} for u in units}}
+    with open(os.path.join(run_dir, "topology.json"), "w", encoding="utf-8") as f:
+        json.dump(topo, f, indent=1)
+    return run_dir, code
+
+
+def pins_hosts():
+    with open(os.path.join(ROOT, "policy", "guardian.json"), encoding="utf-8") as f:
+        return json.load(f).get("egress", {}).get("fetcher", [])
+
+
+def end_run(run_dir):
+    """Delete the run's private keys; keep the log, public keys and topology for review."""
+    shutil.rmtree(os.path.join(run_dir, "keys"), ignore_errors=True)
+
+
+def parse_refuse(s):
+    out = {}
+    for part in filter(None, (s or "").split(",")):
+        sid, code = part.split("=")
+        if int(code) not in (401, 403, 429, 451):
+            raise SystemExit("refuse codes: 401, 403, 429, 451")
+        out[sid] = int(code)
+    return out
+
+
+def cmd_up(args):
+    ok, reason = pins.admitted("warden", ROOT)
+    if not ok:
+        print(f"Refusing to start: the warden's pin is {reason}. Review the change, then run `python3 coshop pin`.")
+        return 2
+    refuse = parse_refuse(args[args.index("--refuse") + 1]) if "--refuse" in args else {}
+    origin = args[args.index("--page-origin") + 1] if "--page-origin" in args else None
+    page_port, page_sock = None, None
+    if "--page" in args:
+        page_port = 8800
+        origin = f"http://127.0.0.1:{page_port}"
+        import socket
+        page_sock = socket.socket()
+        page_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)   # like the server itself: a just-closed run must not block a restart
+        try:
+            page_sock.bind(("127.0.0.1", page_port))   # before any key is written: a busy port stops here, cleanly
+        except OSError:
+            print(f"Refusing to start: 127.0.0.1:{page_port} is in use (another run's dashboard?).")
+            return 2
+        finally:
+            page_sock.close()
+    units = ALL_UNITS
+    real = "--real" in args
+    standin = None
+    if real and not page_port:
+        print("Refusing to start: --real needs --page, because every real lookup is previewed and confirmed on the page.")
+        return 2
+    if "--standin" in args:
+        standin = os.path.realpath(args[args.index("--standin") + 1])
+        if not standin.startswith(os.path.join(ROOT, "tests", "fixtures") + os.sep) or not os.path.exists(os.path.join(standin, "index.json")):
+            print("Refusing to start: --standin must be a folder of recorded replies under tests/fixtures/.")
+            return 2
+    ollama = args[args.index("--ollama-url") + 1] if "--ollama-url" in args else "http://127.0.0.1:11434"
+    run_dir, code = make_run(units, free_ports="--free-ports" in args, refuse=refuse, page_origin=origin, ollama_url=ollama,
+                             real_data=real, standin=standin)
+    print("ASHA 0.5.i.coshop.0.2 — local only (127.0.0.1). Nothing can be bought.")
+    if real:
+        print("Real data: ON. Only the fetcher may reach the internet, only these hosts: "
+              + ", ".join(pins_hosts()) + ". Every lookup is shown on the page and needs your typed OK.")
+        if standin:
+            print(f"  (stand-in mode: replies come from {standin}; nothing leaves this computer)")
+    else:
+        print("Real data: off (practice data only). Add --real to check real products.")
+    print(f"Run folder: {run_dir}")
+    print(f"Launch code (type it into the page once; it is not stored anywhere in plain text): {code}")
+    if page_port:
+        from page import serve as page_serve
+        try:
+            with open(os.path.join(run_dir, "topology.json"), encoding="utf-8") as f:
+                page_serve.start(page_port, json.load(f), ROOT)
+        except Exception as e:
+            end_run(run_dir)
+            print(f"Refusing to start: the dashboard could not start ({type(e).__name__}). Private keys deleted.")
+            return 2
+        print(f"Dashboard: http://127.0.0.1:{page_port}/  (this computer only). The kill switch ends the run.")
+    env = child_env(ROOT, "warden")
+    def _stop(signum, frame):   # a kill signal or a closed terminal ends the run the same way as Ctrl-C: keys deleted
+        raise KeyboardInterrupt
+    for sig in stop_signals():
+        signal.signal(sig, _stop)
+    kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS else {}
+    w = subprocess.Popen([sys.executable, "-s", "-m", "warden.serve", run_dir], cwd=ROOT, env=env, **kw)
+    with open(os.path.join(run_dir, "warden.pid"), "w", encoding="utf-8") as f:
+        f.write(str(w.pid))
+    try:
+        w.wait()
+    except KeyboardInterrupt:
+        if WINDOWS:
+            w.send_signal(signal.CTRL_BREAK_EVENT)   # the warden's own handler stops every unit, then exits
+        else:
+            w.send_signal(signal.SIGTERM)
+        try:
+            w.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            kill_tree(w.pid)
+    finally:
+        end_run(run_dir)
+        print("Stopped. Private keys for this run deleted. Check the evidence with:")
+        print(f"  {PY} coshop verify-log {run_dir}")
+    return 0
+
+
+def cmd_verify(args):
+    from log.verify import main as vmain
+    run_dir = args[0]
+    return vmain(["verify", os.path.join(run_dir, "coshop.jsonl"), os.path.join(run_dir, "public_keys.json")])
+
+
+def _alive(pid):
+    if WINDOWS:
+        r = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True)  # nosec B603 B607
+        return str(pid) in r.stdout
+    try:
+        os.kill(pid, 0)
+        return True
+    except (ProcessLookupError, OSError):
+        return False
+
+
+def cmd_down(args):
+    """Stop a run from another terminal. On Windows a hard stop skips the launcher's clean-up, so the keys are
+    deleted here as well."""
+    with open(os.path.join(args[0], "warden.pid"), encoding="utf-8") as f:
+        pid = int(f.read().strip())
+    try:
+        os.kill(pid, signal.CTRL_BREAK_EVENT if WINDOWS else signal.SIGTERM)
+    except (ProcessLookupError, OSError):
+        pass
+    for _ in range(20):                    # up to 10 s for the warden to stop every unit and exit
+        time.sleep(0.5)
+        if not _alive(pid):
+            break
+    else:
+        kill_tree(pid)                     # Ctrl-Break reaches only processes sharing this console (Windows)
+    end_run(args[0])
+    print("Stopped. Private keys for this run deleted.")
+    return 0
+
+
+def main(argv):
+    if len(argv) < 2:
+        print(__doc__)
+        return 1
+    c, rest = argv[1], argv[2:]
+    if c == "up":
+        return cmd_up(rest)
+    if c == "pin":
+        if "--check" in rest:   # CI and new checkouts: do the committed pins match the files as checked out?
+            want = pins.read_pins(ROOT)
+            bad = sorted(u for u in want if pins.pin(u, ROOT) != want[u])
+            print("pins match" if not bad else "pins DO NOT match for: " + ", ".join(bad)
+                  + " (on Windows, check that Git kept LF line endings: see .gitattributes)")
+            return 1 if bad else 0
+        print(json.dumps(pins.write_pins(ROOT), indent=1))
+        return 0
+    if c == "verify-log":
+        return cmd_verify(rest)
+    if c == "down":
+        return cmd_down(rest)
+    print(__doc__)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

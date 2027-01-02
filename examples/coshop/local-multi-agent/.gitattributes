@@ -1,0 +1,5 @@
+# Pins are SHA-256 fingerprints of the files as committed: line endings must not change on checkout (Windows).
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+*.zip binary
